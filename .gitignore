@@ -28,3 +28,5 @@ vault/families_revit/*.rfa
 # Secrets & local configs
 .env
 mcp_profiles/*.local.json
+# Downloaded Poly Haven assets cache
+vault/downloads/

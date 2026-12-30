@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ARCH-OFFICE-OS — لوحة المهندس المشرف</title>
+<style>
+  :root { --bg:#0f1115; --card:#171a21; --border:#2a2f3a; --accent:#d4a373; --ok:#3fb950; --warn:#e3b341; --txt:#e6edf3; --muted:#8b949e; }
+  * { box-sizing:border-box; font-family: "Segoe UI", Tahoma, sans-serif; }
+  body { margin:0; background:var(--bg); color:var(--txt); padding:20px; }
+  header { display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:14px; margin-bottom:20px; }
+  h1 { margin:0; font-size:20px; color:var(--accent); }
+  .grid { display:grid; grid-template-columns: 320px 1fr; gap:18px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:16px; margin-bottom:16px; }
+  h2 { margin:0 0 12px; font-size:15px; color:var(--accent); }
+  input, select, textarea, button { width:100%; padding:9px 11px; border-radius:7px; border:1px solid var(--border); background:#0d1016; color:var(--txt); margin-bottom:8px; font-size:13px; }
+  button { background:var(--accent); color:#111; font-weight:700; cursor:pointer; border:none; }
+  button.sec { background:#232936; color:var(--txt); border:1px solid var(--border); }
+  button.ok { background:var(--ok); color:#0b130d; }
+  button.warn { background:var(--warn); color:#111; }
+  .row { display:flex; gap:8px; }
+  pre { background:#0b0d12; padding:12px; border-radius:8px; overflow:auto; max-height:260px; font-size:12px; direction:ltr; text-align:left; border:1px solid var(--border); }
+  .gallery { display:grid; grid-template-columns:repeat(auto-fill, minmax(180px, 1fr)); gap:10px; margin-top:10px; }
+  .gallery img { width:100%; height:130px; object-fit:cover; border-radius:6px; border:1px solid var(--border); cursor:pointer; }
+  .vault-item { border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:8px; background:#11141b; }
+  .badge { display:inline-block; padding:2px 7px; border-radius:4px; background:#232936; color:var(--accent); font-size:11px; margin-left:5px; }
+  .muted { color:var(--muted); font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🏛️ ARCH-OFFICE-OS — لوحة المهندس المشرف</h1>
+  <span class="muted">العقل: Antigravity | التكلفة: 0 جنيه | التشغيل: محلي</span>
+</header>
+
+<div class="grid">
+  <div>
+    <div class="card">
+      <h2>1. اختيار أو إنشاء مشروع</h2>
+      <select id="projectSelect" onchange="loadProject()"></select>
+      <div class="row">
+        <input id="newProjName" placeholder="اسم مشروع جديد (مثلاً villa_zayed)" />
+        <button style="width:90px" onclick="createProject()">إنشاء</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. إرسال ملفات للمكتب (00_inbox)</h2>
+      <input type="file" id="fileInput" multiple />
+      <button onclick="uploadFiles()">رفع الملفات المختارة</button>
+      <textarea id="noteInput" rows="3" placeholder="اكتب تعليمات أو تفاصيل المشروع للمكتب هنا..."></textarea>
+      <button class="sec" onclick="saveNote()">حفظ الملاحظة في المشروع</button>
+      <button class="ok" onclick="runIntake()">⚡ تشغيل محرك الاستيعاب الآن</button>
+      <div id="uploadStatus" class="muted"></div>
+    </div>
+
+    <div class="card">
+      <h2>3. قرار المشرف (بوابة الاعتماد)</h2>
+      <input id="phaseInput" value="Phase 1-2 Review" placeholder="المرحلة" />
+      <textarea id="decisionComment" rows="2" placeholder="ملاحظات التعديل أو الاعتماد..."></textarea>
+      <div class="row">
+        <button class="ok" onclick="submitDecision('APPROVED')">✅ اعتماد</button>
+        <button class="warn" onclick="submitDecision('REVISE')">✏️ طلب تعديل</button>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <h2>تقرير الاستيعاب والمعاينات البصرية</h2>
+      <pre id="reportBox">اختر مشروعاً لعرض التقرير...</pre>
+      <div id="gallery" class="gallery"></div>
+    </div>
+
+    <div class="card">
+      <h2>🔎 بحث في «مكتبة تصميمات الكوكب» + Poly Haven</h2>
+      <div class="row">
+        <input id="vaultQuery" placeholder="ابحث بطراز أو خامة (مثلاً: Japandi, marble, wood, Islamic)..." onkeydown="if(event.key==='Enter')searchVault()" />
+        <button style="width:110px" onclick="searchVault()">بحث</button>
+      </div>
+      <div id="vaultResults"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+async function refreshProjects(selectName) {
+  const res = await fetch('/api/projects');
+  const list = await res.json();
+  const sel = document.getElementById('projectSelect');
+  sel.innerHTML = list.map(p => `<option value="${p}">${p}</option>`).join('');
+  if (selectName && list.includes(selectName)) sel.value = selectName;
+  loadProject();
+}
+
+async function createProject() {
+  const name = document.getElementById('newProjName').value.trim();
+  if (!name) return;
+  const res = await fetch('/api/projects/create', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name})});
+  const data = await res.json();
+  document.getElementById('newProjName').value = '';
+  refreshProjects(data.project);
+}
+
+async function loadProject() {
+  const p = document.getElementById('projectSelect').value;
+  if (!p) return;
+  const res = await fetch('/api/project-status?project=' + encodeURIComponent(p));
+  const data = await res.json();
+  document.getElementById('reportBox').textContent = data.report || 'لا يوجد تقرير استيعاب بعد. ارفع ملفاتك ثم اضغط "تشغيل محرك الاستيعاب".';
+  const gal = document.getElementById('gallery');
+  gal.innerHTML = (data.previews || []).map(src => `<a href="${src}" target="_blank"><img src="${src}" /></a>`).join('');
+}
+
+async function uploadFiles() {
+  const p = document.getElementById('projectSelect').value;
+  const files = document.getElementById('fileInput').files;
+  if (!p || !files.length) return;
+  const st = document.getElementById('uploadStatus');
+  for (const f of files) {
+    st.textContent = 'جاري رفع: ' + f.name;
+    await fetch(`/api/upload?project=${encodeURIComponent(p)}&filename=${encodeURIComponent(f.name)}`, {method:'POST', body: f});
+  }
+  st.textContent = `✅ تم رفع ${files.length} ملف إلى 00_inbox/`;
+  document.getElementById('fileInput').value = '';
+}
+
+async function saveNote() {
+  const p = document.getElementById('projectSelect').value;
+  const text = document.getElementById('noteInput').value.trim();
+  if (!p || !text) return;
+  await fetch('/api/note', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({project:p, text})});
+  document.getElementById('noteInput').value = '';
+  document.getElementById('uploadStatus').textContent = '✅ تم حفظ الملاحظة في architect_notes.md';
+}
+
+async function runIntake() {
+  const p = document.getElementById('projectSelect').value;
+  const st = document.getElementById('uploadStatus');
+  st.textContent = '⏳ جاري تحليل الملفات واللوحات...';
+  const res = await fetch('/api/run-intake', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({project:p})});
+  const data = await res.json();
+  st.textContent = data.output || 'تم';
+  loadProject();
+}
+
+async function submitDecision(status) {
+  const p = document.getElementById('projectSelect').value;
+  const phase = document.getElementById('phaseInput').value;
+  const comment = document.getElementById('decisionComment').value;
+  await fetch('/api/approve', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({project:p, phase, status, comment})});
+  document.getElementById('decisionComment').value = '';
+  document.getElementById('uploadStatus').textContent = `✅ تم تسجيل قرار المشرف: ${status}`;
+}
+
+async function searchVault() {
+  const q = document.getElementById('vaultQuery').value.trim();
+  const res = await fetch('/api/vault-search?q=' + encodeURIComponent(q));
+  const data = await res.json();
+  let html = '';
+  if (data.designs.length) {
+    html += '<h3 class="muted">بطاقات خزنة التصميمات:</h3>' + data.designs.map(d =>
+      `<div class="vault-item"><b>${d.title}</b> <span class="badge">${d.style}</span> <span class="badge">${d.space_type}</span><div class="muted">${d.materials} | ${d.lighting}</div><div class="muted">${d.notes}</div></div>`
+    ).join('');
+  }
+  if (data.polyhaven.length) {
+    html += '<h3 class="muted">أصول Poly Haven المجانية (PBR / HDRI / 3D):</h3>' + data.polyhaven.map(a =>
+      `<div class="vault-item"><b>${a.name}</b> <span class="badge">${a.type}</span> <a style="color:#d4a373" href="${a.url}" target="_blank">فتح في Poly Haven</a></div>`
+    ).join('');
+  }
+  document.getElementById('vaultResults').innerHTML = html || '<p class="muted">لا توجد نتائج مطابقة.</p>';
+}
+
+refreshProjects();
+searchVault();
+</script>
+</body>
+</html>
