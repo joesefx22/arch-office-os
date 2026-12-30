@@ -1,0 +1,10 @@
+{
+  "name": "03_material_swap_inpaint",
+  "purpose": "Swap floor, wall paint, or single furniture item while keeping the rest of the approved render untouched",
+  "defaults": {
+    "denoise": 0.65,
+    "steps": 26,
+    "cfg": 6.0,
+    "positive_template": "Seamless realistic material replacement: {target_material}, matching existing room lighting and reflections, photorealistic architectural photography"
+  }
+}

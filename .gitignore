@@ -34,3 +34,6 @@ vault/downloads/
 # Local cloned MCP servers (re-installable)
 tools/mcp_servers/
 mcp_profiles/active_profile.local.json
+
+# Local smoke tests
+projects/_smoke_test/

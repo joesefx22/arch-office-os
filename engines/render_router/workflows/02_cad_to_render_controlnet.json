@@ -1,0 +1,13 @@
+{
+  "name": "02_cad_to_render_controlnet",
+  "purpose": "Convert CAD/massing/sketch PNG into photorealistic render while locking walls & openings via ControlNet Canny/Depth",
+  "defaults": {
+    "checkpoint": "sd_xl_base_1.0.safetensors",
+    "controlnet": "diffusers_xl_canny_mid.safetensors",
+    "control_strength": 0.82,
+    "steps": 30,
+    "cfg": 6.0,
+    "positive_template": "Photorealistic architectural visualization strictly following input geometry, {style}, {materials}, {lighting}, realistic shadows, sharp architectural details, vertical lines straight",
+    "negative": "changed walls, moved windows, distorted lines, blurry, plastic materials, floating objects"
+  }
+}

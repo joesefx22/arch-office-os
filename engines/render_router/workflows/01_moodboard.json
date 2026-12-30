@@ -1,0 +1,13 @@
+{
+  "name": "01_moodboard_concept",
+  "purpose": "Generate architectural concept & moodboard from text + style DNA",
+  "defaults": {
+    "checkpoint": "sd_xl_base_1.0.safetensors",
+    "width": 1344,
+    "height": 768,
+    "steps": 28,
+    "cfg": 6.5,
+    "positive_template": "Architectural interior photography, {style} style, {space}, {materials}, {lighting}, 2-point perspective, vertical lines strictly parallel, shot on 24mm tilt-shift lens, realistic global illumination, ArchDaily feature, 8k",
+    "negative": "distorted perspective, tilted verticals, floating furniture, cartoon, lowres, watermark, oversaturated, neon rgb, cluttered"
+  }
+}

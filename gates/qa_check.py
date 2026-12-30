@@ -7,16 +7,12 @@ ROOT = Path(__file__).resolve().parent.parent
 DB_DIR = ROOT / "vault" / "databases"
 
 REQUIRED_DBS = [
-    "materials_specs.json",
-    "paints_colors.json",
-    "ergonomics_rules.json",
-    "lighting_electrical.json",
-    "codes_egypt_fire.json",
-    "shop_details_index.json",
-    "boq_prices_local.csv",
-    "clash_rules.json",
-    "suppliers_catalog.json",
+    "materials_specs.json", "paints_colors.json", "ergonomics_rules.json",
+    "lighting_electrical.json", "codes_egypt_fire.json", "shop_details_index.json",
+    "boq_prices_local.csv", "clash_rules.json", "suppliers_catalog.json",
 ]
+
+EXCEL_ERRORS = ("#REF!", "#DIV/0!", "#VALUE!", "#NAME?", "#N/A", "#NUM!")
 
 def check_databases():
     errors = []
@@ -30,11 +26,34 @@ def check_databases():
                 json.loads(p.read_text(encoding="utf-8"))
             elif name.endswith(".csv"):
                 with p.open("r", encoding="utf-8") as f:
-                    rows = list(csv.DictReader(f))
-                if not rows:
-                    errors.append(f"Empty CSV database: {name}")
+                    if not list(csv.DictReader(f)):
+                        errors.append(f"Empty CSV database: {name}")
         except Exception as e:
             errors.append(f"Corrupt database {name}: {e}")
+    return errors
+
+def check_excel_boqs(project_path: Path):
+    errors = []
+    boq_dir = project_path / "06_boq_delivery"
+    if not boq_dir.exists():
+        return errors
+    xlsx_files = list(boq_dir.glob("*.xlsx"))
+    if not xlsx_files:
+        return errors
+    from openpyxl import load_workbook
+    for xf in xlsx_files:
+        wb = load_workbook(xf, data_only=False)
+        formula_count = 0
+        for ws in wb.worksheets:
+            for row in ws.iter_rows(values_only=True):
+                for val in row:
+                    if isinstance(val, str):
+                        if val.startswith("="):
+                            formula_count += 1
+                        if any(err in val for err in EXCEL_ERRORS):
+                            errors.append(f"Excel error '{val}' in {xf.name} ({ws.title})")
+        if formula_count == 0:
+            errors.append(f"Excel BOQ '{xf.name}' has ZERO live formulas (hardcoded numbers are banned).")
     return errors
 
 def check_project(project_path: Path):
@@ -43,6 +62,7 @@ def check_project(project_path: Path):
     for sub in expected:
         if not (project_path / sub).exists():
             errors.append(f"Missing project folder: {sub}")
+    errors.extend(check_excel_boqs(project_path))
     return errors
 
 def main():
@@ -60,7 +80,7 @@ def main():
             print(f"  - {err}")
         sys.exit(1)
     else:
-        print("QA GATE: PASS (All 9 engineering databases & structure verified)")
+        print("QA GATE: PASS (All 9 DBs, project structure & live Excel formulas verified)")
 
 if __name__ == "__main__":
     main()
