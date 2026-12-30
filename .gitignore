@@ -30,3 +30,7 @@ vault/families_revit/*.rfa
 mcp_profiles/*.local.json
 # Downloaded Poly Haven assets cache
 vault/downloads/
+
+# Local cloned MCP servers (re-installable)
+tools/mcp_servers/
+mcp_profiles/active_profile.local.json

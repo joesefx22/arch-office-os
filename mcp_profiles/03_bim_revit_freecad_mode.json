@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "arch-office-os": {
+      "command": "C:\\Users\\hp\\work\\arch-office-os\\.venv\\Scripts\\python.exe",
+      "args": ["C:\\Users\\hp\\work\\arch-office-os\\engines\\bridges\\arch_office_mcp.py"]
+    },
+    "arch-freecad": {
+      "command": "C:\\Users\\hp\\work\\arch-office-os\\.venv\\Scripts\\uvx.exe",
+      "args": ["freecad-mcp"]
+    },
+    "arch-revit": {
+      "command": "npx",
+      "args": ["-y", "@mcp-servers-for-revit/mcp-server"]
+    }
+  }
+}

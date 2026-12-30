@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "arch-office-os": {
+      "command": "C:\\Users\\hp\\work\\arch-office-os\\.venv\\Scripts\\python.exe",
+      "args": ["C:\\Users\\hp\\work\\arch-office-os\\engines\\bridges\\arch_office_mcp.py"]
+    },
+    "arch-rhino": {
+      "command": "C:\\Users\\hp\\work\\arch-office-os\\.venv\\Scripts\\uvx.exe",
+      "args": ["rhinomcp"]
+    },
+    "arch-sketchup": {
+      "command": "C:\\Users\\hp\\work\\arch-office-os\\.venv\\Scripts\\uvx.exe",
+      "args": ["sketchup-mcp"]
+    }
+  }
+}

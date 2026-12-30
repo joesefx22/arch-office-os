@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "arch-office-os": {
+      "command": "C:\\Users\\hp\\work\\arch-office-os\\.venv\\Scripts\\python.exe",
+      "args": ["C:\\Users\\hp\\work\\arch-office-os\\engines\\bridges\\arch_office_mcp.py"]
+    },
+    "arch-autocad": {
+      "command": "C:\\Users\\hp\\work\\arch-office-os\\.venv\\Scripts\\python.exe",
+      "args": ["C:\\Users\\hp\\work\\arch-office-os\\tools\\mcp_servers\\autocad-mcp\\tests\\test_server_entrypoint.py"]
+    },
+    "arch-markitdown": {
+      "command": "C:\\Users\\hp\\work\\arch-office-os\\.venv\\Scripts\\uvx.exe",
+      "args": ["markitdown-mcp"]
+    }
+  }
+}

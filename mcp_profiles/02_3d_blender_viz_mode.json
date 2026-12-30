@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "arch-office-os": {
+      "command": "C:\\Users\\hp\\work\\arch-office-os\\.venv\\Scripts\\python.exe",
+      "args": ["C:\\Users\\hp\\work\\arch-office-os\\engines\\bridges\\arch_office_mcp.py"]
+    },
+    "arch-blender": {
+      "command": "C:\\Users\\hp\\work\\arch-office-os\\.venv\\Scripts\\uvx.exe",
+      "args": ["blender-mcp"]
+    },
+    "arch-comfyui": {
+      "command": "C:\\Users\\hp\\work\\arch-office-os\\.venv\\Scripts\\uvx.exe",
+      "args": ["--from", "C:\\Users\\hp\\work\\arch-office-os\\tools\\mcp_servers\\comfyui-mcp", "comfyui-mcp"],
+      "env": {
+        "COMFYUI_URL": "http://127.0.0.1:8188"
+      }
+    }
+  }
+}
