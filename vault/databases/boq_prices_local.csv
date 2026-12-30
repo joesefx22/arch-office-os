@@ -1,0 +1,10 @@
+item_code,category,item_name,unit,material_egp,labor_egp,waste_pct,coverage_note,last_updated
+BLD-01,Masonry,Red Brick Wall 12cm,m2,220,110,5,Approx 55 bricks/m2,2026-12-31
+PLS-01,Plastering,Interior Cement Plastering (Mohara),m2,95,85,10,Avg 2.5cm thickness,2026-12-31
+GYP-01,Ceiling,Flat Gypsum Board Knauf White,m2,260,140,10,Includes omega and C-channels,2026-12-31
+GYP-02,Ceiling,Moisture Resistant Gypsum Green,m2,310,150,10,For bathrooms and kitchens,2026-12-31
+PNT-01,Painting,Full Paint System (Sealer+3 Putty+2 Coats Jotun),m2,135,95,8,1 gallon covers ~10-12 m2/coat,2026-12-31
+FLR-01,Flooring,Local/Imported Porcelain 60x120,m2,650,220,12,Includes adhesive and grouting,2026-12-31
+FLR-02,Flooring,HDF Parquet AC4 8mm,m2,520,100,10,Includes foam underlay,2026-12-31
+ELC-01,Electrical,Electrical Point (Conduit+Wire+Box),point,450,250,5,Swedy cable baseline,2026-12-31
+PLB-01,Plumbing,Bathroom Complete Foundation (BR/Banninger),lump,12000,6500,5,Feed + Drain without fixtures,2026-12-31

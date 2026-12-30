@@ -1,0 +1,36 @@
+{
+  "version": "1.0",
+  "units": "cm",
+  "clearances": {
+    "corridor_residential_min": 100,
+    "corridor_residential_ideal": 120,
+    "corridor_public_min": 150,
+    "door_main_entrance_min": 100,
+    "door_bedroom_min": 90,
+    "door_bathroom_min": 80,
+    "door_accessible_min": 90,
+    "dining_chair_pullout_min": 90,
+    "sofa_to_coffee_table_min": 40,
+    "sofa_to_coffee_table_max": 50,
+    "bed_side_walkway_min": 60,
+    "wardrobe_front_clearance_hinged": 90,
+    "kitchen_galley_aisle_min": 120,
+    "kitchen_counter_height": 90,
+    "kitchen_counter_depth": 60,
+    "kitchen_upper_cabinet_gap": 55,
+    "toilet_center_to_side_wall_min": 40,
+    "toilet_front_clearance_min": 60,
+    "stair_riser_max": 17,
+    "stair_tread_min": 28,
+    "stair_width_residential_min": 110
+  },
+  "furniture_standard_cm": {
+    "bed_king": [180, 200],
+    "bed_queen": [160, 200],
+    "bed_single": [120, 200],
+    "sofa_3seater": [220, 95],
+    "dining_6pax": [180, 95],
+    "dining_8pax": [240, 100],
+    "wardrobe_depth": 60
+  }
+}

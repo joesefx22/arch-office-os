@@ -1,0 +1,23 @@
+{
+  "version": "1.0",
+  "jurisdiction": "Egypt (Law 119/2008 & Egyptian Fire Code baseline - verify project-specific municipality rules)",
+  "ventilation_and_daylight": {
+    "habitable_room_window_to_floor_min_pct": 8,
+    "service_room_window_to_floor_min_pct": 10,
+    "min_room_clear_height_cm": 270,
+    "min_service_clear_height_cm": 240,
+    "min_bedroom_width_cm": 250,
+    "min_kitchen_width_cm": 150,
+    "min_bathroom_area_m2": 1.5
+  },
+  "accessibility": {
+    "ramp_max_slope_ratio": "1:12",
+    "wheelchair_turning_diameter_cm": 150,
+    "min_clear_door_opening_cm": 90
+  },
+  "fire_safety_general": {
+    "max_dead_end_corridor_m": 6,
+    "exit_doors_swing": "in direction of egress for high occupancy",
+    "verify_local_civil_defense": true
+  }
+}

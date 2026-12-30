@@ -1,0 +1,12 @@
+{
+  "version": "1.0",
+  "market": "Egypt",
+  "categories": {
+    "sanitary_ware": ["Ideal Standard", "Duravit", "Grohe", "Kludi", "Hansgrohe"],
+    "paints": ["Jotun", "GLC", "Sipes", "Pachin"],
+    "gypsum": ["Knauf", "Gyproc"],
+    "electrical_wiring": ["Elsewedy Electric", "Schneider Electric", "Legrand", "Venus"],
+    "porcelain_ceramic": ["Cleopatra", "Gemma", "Art", "Innova", "Imported Spanish/Indian"],
+    "lighting": ["Enara", "Siraj", "Three Brothers", "Philips", "Custom Magnetic Systems"]
+  }
+}

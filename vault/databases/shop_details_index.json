@@ -1,0 +1,10 @@
+{
+  "version": "1.0",
+  "details": [
+    {"id": "DET-WP-01", "category": "Waterproofing", "name": "Bathroom Bitumen/Cementitious Waterproofing + Slope to Floor Drain", "file": "vault/shop_details/pending_dwg"},
+    {"id": "DET-GYP-01", "category": "Ceiling", "name": "Gypsum Board Hidden Cove Lighting (Shadow Gap 2cm)", "file": "vault/shop_details/pending_dwg"},
+    {"id": "DET-FLR-01", "category": "Flooring", "name": "Porcelain to Wood Parquet Flush Transition Profile", "file": "vault/shop_details/pending_dwg"},
+    {"id": "DET-STR-01", "category": "Stairs", "name": "Marble Stair Tread & Riser with Anti-Slip Groove + LED Strip", "file": "vault/shop_details/pending_dwg"},
+    {"id": "DET-WIN-01", "category": "Aluminum", "name": "Thermal Break Double-Glazed Aluminum Window Sill Section", "file": "vault/shop_details/pending_dwg"}
+  ]
+}

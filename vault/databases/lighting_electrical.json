@@ -1,0 +1,18 @@
+{
+  "version": "1.0",
+  "spaces": {
+    "living_reception": {"lux_range": [150, 300], "kelvin": "2700K-3000K", "cri_min": 90, "layers": ["ambient_cove", "task_spots", "accent_wallwash"]},
+    "bedroom": {"lux_range": [100, 200], "kelvin": "2700K", "cri_min": 90, "notes": "Avoid direct glare spots above pillows"},
+    "kitchen": {"lux_range": [300, 500], "kelvin": "4000K", "cri_min": 90, "layers": ["general_ceiling", "under_cabinet_led_strip"]},
+    "bathroom": {"lux_range": [200, 350], "kelvin": "3000K-4000K", "ip_rating_wet": "IP44-IP65"},
+    "home_office": {"lux_range": [400, 500], "kelvin": "4000K", "cri_min": 90}
+  },
+  "mounting_heights_cm": {
+    "light_switches": 115,
+    "general_sockets": 35,
+    "kitchen_counter_sockets": 110,
+    "bedside_sockets_switches": 65,
+    "tv_wall_box": 110,
+    "ac_drain_and_power": 230
+  }
+}

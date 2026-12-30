@@ -1,0 +1,11 @@
+{
+  "version": "1.0",
+  "units": "cm",
+  "materials": [
+    {"code": "MAT-WD-MDF", "name": "MDF / Plywood / HPL Sheet", "standard_size_cm": [122, 244], "thickness_mm": [12, 18, 25], "moisture_resistant": "Green MDF only", "roughness_pbr": 0.45},
+    {"code": "MAT-FL-POR60", "name": "Porcelain Tile 60x60", "standard_size_cm": [60, 60], "thickness_mm": [9, 10], "waste_straight_pct": 10, "waste_diagonal_pct": 15, "roughness_pbr": 0.25},
+    {"code": "MAT-FL-POR120", "name": "Porcelain Slab 60x120", "standard_size_cm": [60, 120], "thickness_mm": [9, 11], "waste_straight_pct": 12, "roughness_pbr": 0.30},
+    {"code": "MAT-GYP-STD", "name": "Gypsum Board (White/Green/Red)", "standard_size_cm": [120, 240], "thickness_mm": [12.5], "notes": "Green for wet areas, Red for fire zones"},
+    {"code": "MAT-STN-MARB", "name": "Natural Marble Slab", "standard_size_cm": [160, 280], "thickness_mm": [20, 30], "roughness_pbr": 0.15}
+  ]
+}

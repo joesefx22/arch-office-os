@@ -1,0 +1,13 @@
+{
+  "version": "1.0",
+  "rule_60_30_10": "60% dominant neutral, 30% secondary texture/wood, 10% accent",
+  "local_popular_palettes": [
+    {"brand": "Jotun", "name": "Classic White", "code": "9918", "hex": "#F4F4F0", "undertone": "clean_neutral", "best_kelvin": "3000K-4000K"},
+    {"brand": "Jotun", "name": "Cotton Ball", "code": "1622", "hex": "#F1ECE1", "undertone": "warm_creamy", "best_kelvin": "2700K-3000K"},
+    {"brand": "Jotun", "name": "Vanilla Latte", "code": "1519", "hex": "#DFD4C3", "undertone": "warm_beige", "best_kelvin": "2700K-3000K"},
+    {"brand": "Jotun", "name": "Soothing Beige", "code": "12075", "hex": "#C8B8A2", "undertone": "warm_greige", "best_kelvin": "3000K"},
+    {"brand": "Jotun", "name": "Washed Linen", "code": "10679", "hex": "#C5BEB2", "undertone": "greige", "best_kelvin": "3000K"},
+    {"brand": "Jotun", "name": "Morning Fog", "code": "9918/1973", "hex": "#D2D4D2", "undertone": "cool_grey", "best_kelvin": "3500K-4000K"},
+    {"brand": "GLC", "name": "Warm Alabaster Reference", "code": "Match-RAL-9010", "hex": "#F3EFE7", "undertone": "warm_white", "best_kelvin": "3000K"}
+  ]
+}

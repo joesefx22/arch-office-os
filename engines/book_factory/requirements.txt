@@ -1,0 +1,5 @@
+markitdown[all]
+docling
+pymupdf
+openpyxl
+ezdxf

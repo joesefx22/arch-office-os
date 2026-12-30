@@ -1,0 +1,16 @@
+{
+  "version": "1.0",
+  "units": "cm",
+  "mep_coordination": {
+    "concealed_ac_ceiling_drop_min": 35,
+    "concealed_ac_ceiling_drop_ideal": 45,
+    "split_ac_ceiling_clearance_min": 15,
+    "drain_pipe_slope_min_pct": 1.5,
+    "curtain_box_width_double": 20,
+    "curtain_box_depth": 15,
+    "plumbing_shaft_min_width": 60,
+    "plumbing_shaft_min_depth": 60,
+    "never_chase_horizontal_in_columns": true,
+    "check_window_top_vs_ceiling_drop": true
+  }
+}

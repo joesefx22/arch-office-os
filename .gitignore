@@ -1,0 +1,30 @@
+# Staging & temp
+_staging/
+*.tmp
+*.bak
+*.log
+~$*
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Heavy binary assets & raw books (stay local, indexed in vault/)
+vault/raw_books/*.pdf
+vault/raw_books/*.epub
+vault/design_refs/*.jpg
+vault/design_refs/*.jpeg
+vault/design_refs/*.png
+vault/design_refs/*.webp
+vault/blocks_cad/*.dwg
+vault/families_revit/*.rfa
+*.blend1
+*.max
+*.rvt
+*.mp4
+*.mov
+
+# Secrets & local configs
+.env
+mcp_profiles/*.local.json
