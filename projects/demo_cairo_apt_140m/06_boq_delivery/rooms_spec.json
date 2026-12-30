@@ -1,0 +1,85 @@
+{
+  "project_title": "Cairo 140m2 Apartment — Warm Minimalist Japandi",
+  "style": "Warm Minimalism / Japandi",
+  "ceiling_height_m": 2.95,
+  "extra_new_brick_wall_m2": 12.0,
+  "rooms": [
+    {
+      "name": "Reception & Dining",
+      "length_m": 8.0,
+      "width_m": 4.8,
+      "floor_code": "FLR-01",
+      "ceiling_code": "GYP-01",
+      "doors_count": 2,
+      "windows_area_m2": 5.2,
+      "elec_points": 24,
+      "wet_area": false
+    },
+    {
+      "name": "Kitchen",
+      "length_m": 4.0,
+      "width_m": 3.2,
+      "floor_code": "FLR-01",
+      "ceiling_code": "GYP-02",
+      "doors_count": 1,
+      "windows_area_m2": 1.8,
+      "elec_points": 16,
+      "wet_area": true
+    },
+    {
+      "name": "Guest WC",
+      "length_m": 4.0,
+      "width_m": 1.6,
+      "floor_code": "FLR-01",
+      "ceiling_code": "GYP-02",
+      "doors_count": 1,
+      "windows_area_m2": 0.5,
+      "elec_points": 5,
+      "wet_area": true
+    },
+    {
+      "name": "Corridor",
+      "length_m": 12.0,
+      "width_m": 1.4,
+      "floor_code": "FLR-01",
+      "ceiling_code": "GYP-01",
+      "doors_count": 0,
+      "windows_area_m2": 0.0,
+      "elec_points": 6,
+      "wet_area": false
+    },
+    {
+      "name": "Master Bedroom",
+      "length_m": 5.0,
+      "width_m": 4.6,
+      "floor_code": "FLR-02",
+      "ceiling_code": "GYP-01",
+      "doors_count": 1,
+      "windows_area_m2": 3.0,
+      "elec_points": 14,
+      "wet_area": false
+    },
+    {
+      "name": "Bedroom 2",
+      "length_m": 4.2,
+      "width_m": 4.6,
+      "floor_code": "FLR-02",
+      "ceiling_code": "GYP-01",
+      "doors_count": 1,
+      "windows_area_m2": 2.4,
+      "elec_points": 12,
+      "wet_area": false
+    },
+    {
+      "name": "Main Bathroom",
+      "length_m": 2.8,
+      "width_m": 4.6,
+      "floor_code": "FLR-01",
+      "ceiling_code": "GYP-02",
+      "doors_count": 1,
+      "windows_area_m2": 0.8,
+      "elec_points": 8,
+      "wet_area": true
+    }
+  ]
+}
