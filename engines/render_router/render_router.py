@@ -5,7 +5,6 @@ ARCH-OFFICE-OS Hybrid Render & Video Router (0 EGP):
 - video       : Stitches renders into a smooth 1080p MP4 client showcase video via local FFmpeg
 """
 import argparse
-import base64
 import json
 import os
 import shutil
@@ -14,18 +13,12 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-WF_DIR = Path(__file__).resolve().parent / "workflows"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-def load_env_key(name: str) -> str:
-    if os.environ.get(name):
-        return os.environ[name]
-    env_file = ROOT / ".env"
-    if env_file.exists():
-        for line in env_file.read_text(encoding="utf-8").splitlines():
-            line = line.strip()
-            if line.startswith(f"{name}="):
-                return line.split("=", 1)[1].strip().strip('"').strip("'")
-    return ""
+from engines.intake.gemini_client import analyze_image, is_configured, load_env_key
+
+WF_DIR = Path(__file__).resolve().parent / "workflows"
 
 def find_ffmpeg() -> str:
     exe = shutil.which("ffmpeg")
@@ -64,45 +57,49 @@ def cmd_prompt_pack(project_dir: Path, style: str, space: str, materials: str, l
     out_file.write_text(json.dumps(pack, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"OK: Render & video prompt pack saved to {out_file}")
 
+def _build_offline_checklist(image_path: Path, mode_note: str) -> dict:
+    return {
+        "mode": mode_note,
+        "image": image_path.name,
+        "checks": [
+            {"item": "Vertical architectural lines strictly parallel (2-point perspective)", "status": "PENDING_VISUAL_CHECK"},
+            {"item": "No floating furniture or distorted proportions", "status": "PENDING_VISUAL_CHECK"},
+            {"item": "Lighting Kelvin matches lighting_electrical.json (no 6500K harsh white)", "status": "PENDING_VISUAL_CHECK"},
+            {"item": "Materials & palette match 60-30-10 rule and style DNA", "status": "PENDING_VISUAL_CHECK"},
+            {"item": "Geometry matches approved CAD plan walls & openings", "status": "PENDING_VISUAL_CHECK"},
+        ],
+    }
+
 def cmd_critique(image_path: Path):
     if not image_path.exists():
         print(f"ERROR: Image not found: {image_path}")
         sys.exit(1)
-    api_key = load_env_key("GEMINI_API_KEY")
     report_path = image_path.with_name(f"critique_{image_path.stem}.json")
 
-    if not api_key:
-        checklist = {
-            "mode": "offline_checklist (add GEMINI_API_KEY in .env for automated Vision QA)",
-            "image": image_path.name,
-            "checks": [
-                {"item": "Vertical architectural lines strictly parallel (2-point perspective)", "status": "PENDING_VISUAL_CHECK"},
-                {"item": "No floating furniture or distorted proportions", "status": "PENDING_VISUAL_CHECK"},
-                {"item": "Lighting Kelvin matches lighting_electrical.json (no 6500K harsh white)", "status": "PENDING_VISUAL_CHECK"},
-                {"item": "Materials & palette match 60-30-10 rule and style DNA", "status": "PENDING_VISUAL_CHECK"},
-                {"item": "Geometry matches approved CAD plan walls & openings", "status": "PENDING_VISUAL_CHECK"},
-            ],
-        }
+    if not is_configured():
+        checklist = _build_offline_checklist(
+            image_path,
+            "offline_checklist (add GEMINI_API_KEY in .env for automated Vision QA)",
+        )
         report_path.write_text(json.dumps(checklist, ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"OK: Offline QA checklist saved to {report_path}")
         return
 
-    import requests
-    ext = image_path.suffix.lower().lstrip(".")
-    mime = "image/jpeg" if ext in ("jpg", "jpeg") else f"image/{ext}"
-    b64 = base64.b64encode(image_path.read_bytes()).decode("ascii")
     prompt = (
         "Act as a strict Principal Architect QA reviewer. Inspect this render for: "
         "1) Vertical line parallelism, 2) Shadow/lighting realism, 3) Floating or distorted furniture, "
         "4) Material consistency, 5) Overall architectural quality. "
         "Return ONLY JSON: {\"verdict\": \"PASS|REVISE\", \"score_10\": number, \"issues\": [...], \"fixes\": [...]}"
     )
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
-    r = requests.post(url, json={"contents": [{"parts": [{"text": prompt}, {"inline_data": {"mime_type": mime, "data": b64}}]}]}, timeout=45)
-    r.raise_for_status()
-    text = r.json()["candidates"][0]["content"]["parts"][0]["text"]
-    start, end = text.find("{"), text.rfind("}") + 1
-    result = json.loads(text[start:end])
+    result = analyze_image(image_path, prompt, expect_json=True)
+    if not isinstance(result, dict) or "error" in result:
+        err_msg = result.get("error", "unexpected response") if isinstance(result, dict) else str(result)
+        fallback = _build_offline_checklist(image_path, "offline_fallback (Vision API unavailable)")
+        fallback["vision_error"] = err_msg
+        report_path.write_text(json.dumps(fallback, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(f"OK: Vision fallback checklist saved to {report_path} ({err_msg})")
+        return
+
     report_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"OK: Vision Self-Critique ({result.get('verdict')}, {result.get('score_10')}/10) saved to {report_path}")
 

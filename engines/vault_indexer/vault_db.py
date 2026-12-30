@@ -1,11 +1,14 @@
-import base64
 import json
-import os
 import sqlite3
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from engines.intake.gemini_client import analyze_image, is_configured, load_env_key
+
 DB_PATH = ROOT / "vault" / "design_vault.db"
 REFS_DIR = ROOT / "vault" / "design_refs"
 
@@ -17,17 +20,6 @@ STARTER_SEEDS = [
     ("Industrial Loft Home Office", "Industrial", "Office/Studio", "Fair-faced concrete, exposed brick, matte black steel, cognac leather", "#A8A8A4, #8B4A32, #1F1F1F", "3000K-4000K black track + warm task desk lamp", "Exposed MEP ducts, balanced with warm wood desk to avoid cold feel", "seed://industrial-office"),
     ("Mediterranean Boho Terrace & Living", "Mediterranean Boho", "Living/Terrace", "Whitewash plaster, rattan, terracotta tiles, linen", "#FAF8F5, #C76D4F, #6E7F5B", "2700K woven pendants + natural daylight", "Rounded plaster edges, indoor-outdoor flow, rich greenery", "seed://med-boho-living"),
 ]
-
-def load_env_key(name: str) -> str:
-    if os.environ.get(name):
-        return os.environ[name]
-    env_file = ROOT / ".env"
-    if env_file.exists():
-        for line in env_file.read_text(encoding="utf-8").splitlines():
-            line = line.strip()
-            if line.startswith(f"{name}="):
-                return line.split("=", 1)[1].strip().strip('"').strip("'")
-    return ""
 
 def get_conn():
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -70,26 +62,17 @@ def init_db():
     conn.close()
     print(f"OK: design_vault.db initialized ({total} design cards ready).")
 
-def analyze_image_gemini(img_path: Path, api_key: str) -> dict:
-    import requests
-    ext = img_path.suffix.lower().lstrip(".")
-    mime = "image/jpeg" if ext in ("jpg", "jpeg") else f"image/{ext}"
-    b64 = base64.b64encode(img_path.read_bytes()).decode("ascii")
+def analyze_image_gemini(img_path: Path, api_key: str = "") -> dict:
     prompt = (
         "Analyze this architectural/interior image and return ONLY valid JSON with keys: "
         "title, style, space_type, materials, palette, lighting, notes."
     )
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
-    payload = {"contents": [{"parts": [{"text": prompt}, {"inline_data": {"mime_type": mime, "data": b64}}]}]}
-    r = requests.post(url, json=payload, timeout=45)
-    r.raise_for_status()
-    text = r.json()["candidates"][0]["content"]["parts"][0]["text"]
-    start, end = text.find("{"), text.rfind("}") + 1
-    return json.loads(text[start:end])
+    res = analyze_image(img_path, prompt, expect_json=True)
+    return res if isinstance(res, dict) else {"error": str(res)}
 
 def ingest_folder():
     init_db()
-    api_key = load_env_key("GEMINI_API_KEY")
+    has_key = is_configured()
     conn = get_conn()
     exts = {".jpg", ".jpeg", ".png", ".webp"}
     images = [p for p in REFS_DIR.rglob("*") if p.suffix.lower() in exts]
@@ -103,12 +86,14 @@ def ingest_folder():
         if conn.execute("SELECT 1 FROM designs WHERE file_path = ?", (rel,)).fetchone():
             continue
         meta = None
-        if api_key:
-            try:
-                meta = analyze_image_gemini(img, api_key)
+        if has_key:
+            res = analyze_image_gemini(img)
+            if isinstance(res, dict) and "error" not in res and res.get("title"):
+                meta = res
                 print(f"  [Vision] Indexed: {img.name}")
-            except Exception as e:
-                print(f"  [Vision fallback] {img.name}: {e}")
+            else:
+                err_msg = res.get("error", "incomplete response") if isinstance(res, dict) else str(res)
+                print(f"  [Vision fallback] {img.name}: {err_msg}")
         if not meta:
             folder_tag = img.parent.name if img.parent != REFS_DIR else "General"
             meta = {
@@ -144,7 +129,9 @@ def search_vault(query: str, limit: int = 8):
         rows = conn.execute(
             """SELECT d.* FROM designs d
                JOIN designs_fts f ON d.id = f.design_id
-               WHERE designs_fts MATCH ? LIMIT ?""",
+               WHERE designs_fts MATCH ?
+               ORDER BY bm25(designs_fts)
+               LIMIT ?""",
             (fts_q, limit),
         ).fetchall()
     conn.close()

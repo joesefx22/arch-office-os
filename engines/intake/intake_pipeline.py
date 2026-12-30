@@ -1,15 +1,45 @@
 """
 Multimodal Intake Engine:
 Run: python engines/intake/intake_pipeline.py projects/<project_name>
-Processes images, DXF/DWG, PDF, videos, and text notes inside 00_inbox/
-and outputs structured analysis + visual previews into 01_analysis/.
+Processes images, audio notes, DXF/DWG, PDF, videos (keyframes + extracted audio),
+and text notes inside 00_inbox/ and outputs structured analysis + visual previews into 01_analysis/.
 """
 import json
+import os
 import shutil
 import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from engines.intake.gemini_client import analyze_image, is_configured, transcribe_audio
+
+MAX_VISION_IMAGES = 6
+IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
+AUDIO_EXTENSIONS = {".mp3", ".wav", ".ogg", ".m4a"}
+VIDEO_EXTENSIONS = {".mp4", ".mov", ".mkv", ".avi"}
+
+AUDIO_TRANSCRIPTION_PROMPT = (
+    "You are an architectural intake analyst transcribing a Principal Architect's site or client briefing voice note "
+    "(Arabic, English, or mixed). Never invent dimensions or requirements not stated in the recording. "
+    "Structure your response into 4 clear sections:\n"
+    "1) Faithful Summary of Architect's Voice Notes\n"
+    "2) Explicitly Mentioned Dimensions & Rooms (write 'None explicitly mentioned' if none)\n"
+    "3) Site Defects & Constraints (structural columns, dampness, lighting, MEP, access, or code limits)\n"
+    "4) Client Preferences (style direction, materials, color palette, lighting mood, budget cues, must-have/avoid items)"
+)
+
+IMAGE_VISION_PROMPT = (
+    "You are an architectural intake Vision analyst inspecting an inbox site photo, reference image, or hand sketch. "
+    "Be factual and concise; never invent dimensions not visible in the image. Return ONLY valid JSON with keys: "
+    "image_kind ('site_photo'|'sketch'|'reference'|'drawing'), "
+    "space_type, lighting_condition, existing_materials, defects_or_constraints, sketch_or_layout_notes."
+)
+
 
 def find_oda_converter():
     candidates = [
@@ -21,6 +51,17 @@ def find_oda_converter():
             for exe in base.rglob("ODAFileConverter.exe"):
                 return exe
     return None
+
+
+def find_ffmpeg() -> str:
+    exe = shutil.which("ffmpeg")
+    if exe:
+        return exe
+    winget_links = Path(os.environ.get("LOCALAPPDATA", "")) / "Microsoft" / "WinGet" / "Links" / "ffmpeg.exe"
+    if winget_links.exists():
+        return str(winget_links)
+    return ""
+
 
 def process_dxf(dxf_path: Path, out_dir: Path):
     import ezdxf
@@ -86,6 +127,7 @@ def process_dxf(dxf_path: Path, out_dir: Path):
         "preview_png": preview_name,
     }
 
+
 def process_pdf(pdf_path: Path, out_dir: Path):
     import fitz
     doc = fitz.open(str(pdf_path))
@@ -108,18 +150,59 @@ def process_pdf(pdf_path: Path, out_dir: Path):
         "text_excerpt": "\n".join(full_text)[:4000],
     }
 
-def process_image(img_path: Path, out_dir: Path):
+
+def process_image(img_path: Path, out_dir: Path, allow_vision: bool = True):
     from PIL import Image
     out_name = f"img_{img_path.stem}.jpg"
+    preview_path = out_dir / out_name
     with Image.open(img_path) as im:
         w, h = im.size
         im_rgb = im.convert("RGB")
         im_rgb.thumbnail((1600, 1600))
-        im_rgb.save(out_dir / out_name, "JPEG", quality=85)
-    return {"file": img_path.name, "original_size": f"{w}x{h}", "preview": out_name}
+        im_rgb.save(preview_path, "JPEG", quality=85)
+
+    entry = {
+        "file": img_path.name,
+        "original_size": f"{w}x{h}",
+        "preview": out_name,
+    }
+
+    if not allow_vision:
+        entry["vision_analysis"] = {
+            "status": f"skipped_quota_cap (max {MAX_VISION_IMAGES} images analyzed per run)"
+        }
+    elif not is_configured():
+        entry["vision_analysis"] = {
+            "status": "skipped_offline (GEMINI_API_KEY not configured)"
+        }
+    else:
+        vision_res = analyze_image(preview_path, IMAGE_VISION_PROMPT, expect_json=True)
+        entry["vision_analysis"] = vision_res if isinstance(vision_res, dict) else {"summary": str(vision_res)}
+
+    return entry
+
+
+def process_audio(audio_path: Path):
+    size_kb = round(audio_path.stat().st_size / 1024, 1)
+    if not is_configured():
+        return {
+            "file": audio_path.name,
+            "size_kb": size_kb,
+            "status": "skipped_offline",
+            "transcript": "[Skipped: GEMINI_API_KEY not configured]",
+        }
+    transcript = transcribe_audio(audio_path, AUDIO_TRANSCRIPTION_PROMPT)
+    status = "error" if transcript.startswith("[Gemini Audio error:") else "transcribed"
+    return {
+        "file": audio_path.name,
+        "size_kb": size_kb,
+        "status": status,
+        "transcript": transcript,
+    }
+
 
 def process_video(vid_path: Path, out_dir: Path):
-    ffmpeg = shutil.which("ffmpeg")
+    ffmpeg = find_ffmpeg()
     if not ffmpeg:
         return {"file": vid_path.name, "status": "FFmpeg not in PATH yet (restart terminal after winget install)"}
     frames_dir = out_dir / f"video_{vid_path.stem}_frames"
@@ -135,12 +218,51 @@ def process_video(vid_path: Path, out_dir: Path):
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )
     frames = sorted(p.name for p in frames_dir.glob("*.jpg"))
+    has_audio = audio_out.exists() and audio_out.stat().st_size > 0
+
+    audio_transcript = None
+    if has_audio:
+        if is_configured():
+            audio_transcript = transcribe_audio(audio_out, AUDIO_TRANSCRIPTION_PROMPT)
+        else:
+            audio_transcript = "[Skipped: GEMINI_API_KEY not configured]"
+
     return {
         "file": vid_path.name,
         "keyframes_extracted": len(frames),
         "frames_folder": frames_dir.name,
-        "audio_extracted": audio_out.name if audio_out.exists() else None,
+        "audio_extracted": audio_out.name if has_audio else None,
+        "audio_transcript": audio_transcript,
     }
+
+
+def _format_vision_md(vision) -> list[str]:
+    if not vision:
+        return []
+    if not isinstance(vision, dict):
+        return [f"  - **تحليل Vision:** {vision}"]
+    if "status" in vision:
+        return [f"  - **تحليل Vision:** {vision['status']}"]
+    if "error" in vision:
+        return [f"  - **تحليل Vision (تعذّر):** {vision['error']}"]
+
+    fields = [
+        ("image_kind", "النوع"),
+        ("space_type", "نوع الفراغ"),
+        ("lighting_condition", "الإضاءة"),
+        ("existing_materials", "الخامات الحالية"),
+        ("defects_or_constraints", "العيوب / القيود"),
+        ("sketch_or_layout_notes", "ملاحظات التوزيع / السكتش"),
+    ]
+    out = []
+    for key, label in fields:
+        val = vision.get(key)
+        if val is not None and str(val).strip():
+            if isinstance(val, (list, dict)):
+                val = json.dumps(val, ensure_ascii=False)
+            out.append(f"  - **{label}:** {val}")
+    return out
+
 
 def run_intake(project_dir: Path):
     inbox = project_dir / "00_inbox"
@@ -153,14 +275,23 @@ def run_intake(project_dir: Path):
         "cad_files": [],
         "pdfs": [],
         "images": [],
+        "audio_files": [],
         "videos": [],
         "notes": [],
         "warnings": [],
     }
 
-    oda = find_oda_converter()
+    if not inbox.exists():
+        summary["warnings"].append(f"Inbox folder not found: {inbox}")
+        items = []
+    else:
+        items = sorted(inbox.iterdir())
 
-    for item in sorted(inbox.iterdir()):
+    oda = find_oda_converter()
+    vision_used = 0
+    has_gemini_key = is_configured()
+
+    for item in items:
         if item.name.startswith(".") or item.is_dir():
             continue
         ext = item.suffix.lower()
@@ -181,9 +312,14 @@ def run_intake(project_dir: Path):
                     summary["warnings"].append(f"Found DWG '{item.name}'. Save as DXF or install free ODA File Converter for auto-parsing.")
             elif ext == ".pdf":
                 summary["pdfs"].append(process_pdf(item, analysis))
-            elif ext in {".jpg", ".jpeg", ".png", ".webp"}:
-                summary["images"].append(process_image(item, analysis))
-            elif ext in {".mp4", ".mov", ".mkv", ".avi"}:
+            elif ext in IMAGE_EXTENSIONS:
+                allow_vision = vision_used < MAX_VISION_IMAGES
+                summary["images"].append(process_image(item, analysis, allow_vision=allow_vision))
+                if allow_vision and has_gemini_key:
+                    vision_used += 1
+            elif ext in AUDIO_EXTENSIONS:
+                summary["audio_files"].append(process_audio(item))
+            elif ext in VIDEO_EXTENSIONS:
                 summary["videos"].append(process_video(item, analysis))
             elif ext in {".txt", ".md"}:
                 summary["notes"].append({"file": item.name, "content": item.read_text(encoding="utf-8", errors="ignore")[:5000]})
@@ -196,25 +332,43 @@ def run_intake(project_dir: Path):
     lines = [
         f"# تقرير الاستيعاب الشامل — {project_dir.name}",
         f"- **تاريخ المعالجة:** {summary['timestamp']}",
-        f"- **ملفات CAD:** {len(summary['cad_files'])} | **PDF:** {len(summary['pdfs'])} | **صور:** {len(summary['images'])} | **فيديوهات:** {len(summary['videos'])} | **ملاحظات:** {len(summary['notes'])}",
+        (
+            f"- **ملفات CAD:** {len(summary['cad_files'])} | **PDF:** {len(summary['pdfs'])} | "
+            f"**صور:** {len(summary['images'])} | **ملفات صوت:** {len(summary['audio_files'])} | "
+            f"**فيديوهات:** {len(summary['videos'])} | **ملاحظات:** {len(summary['notes'])}"
+        ),
         "",
     ]
     if summary["notes"]:
         lines.append("## ملاحظات المهندس المشرف")
         for n in summary["notes"]:
             lines.append(f"### {n['file']}\n{n['content']}\n")
+    if summary["audio_files"]:
+        lines.append("## تفريغ الملاحظات الصوتية (Audio Transcripts)")
+        for a in summary["audio_files"]:
+            lines.append(f"### `{a['file']}` ({a['size_kb']} KB — {a['status']})")
+            lines.append(a.get("transcript", ""))
+            lines.append("")
     if summary["cad_files"]:
         lines.append("## بيانات لوحات CAD المستخرجة")
         for c in summary["cad_files"]:
             lines.append(f"- **{c['file']}**: {len(c['layers'])} Layers | {len(c['blocks'])} Block Types | Preview: `{c['preview_png']}`")
+        lines.append("")
     if summary["images"]:
-        lines.append("## الصور والسكتشات")
+        lines.append("## الصور والسكتشات (Vision Analysis)")
         for im in summary["images"]:
             lines.append(f"- `{im['file']}` ({im['original_size']}) -> معاينة: `{im['preview']}`")
+            lines.extend(_format_vision_md(im.get("vision_analysis")))
+        lines.append("")
     if summary["videos"]:
         lines.append("## فيديوهات الموقع المستخرجة")
         for v in summary["videos"]:
-            lines.append(f"- `{v['file']}` -> {v.get('keyframes_extracted', 0)} لقطة في `{v.get('frames_folder', '')}`")
+            audio_tag = f" | صوت: `{v['audio_extracted']}`" if v.get("audio_extracted") else ""
+            lines.append(f"- `{v['file']}` -> {v.get('keyframes_extracted', 0)} لقطة في `{v.get('frames_folder', '')}`{audio_tag}")
+            if v.get("audio_transcript"):
+                lines.append(f"### تفريغ صوت الفيديو: `{v.get('audio_extracted', v['file'])}`")
+                lines.append(v["audio_transcript"])
+                lines.append("")
     if summary["warnings"]:
         lines.append("## تنبيهات")
         for w in summary["warnings"]:
@@ -222,6 +376,7 @@ def run_intake(project_dir: Path):
 
     (analysis / "intake_report.md").write_text("\n".join(lines), encoding="utf-8")
     print(f"OK: Intake complete for '{project_dir.name}'. Report saved to 01_analysis/intake_report.md")
+
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
