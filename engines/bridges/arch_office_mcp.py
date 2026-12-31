@@ -1,5 +1,5 @@
 """
-ARCH-OFFICE-OS Native MCP Server (14 Tools — Works 100% Standalone Without Desktop CAD Apps)
+ARCH-OFFICE-OS Native MCP Server (15 Tools — Works 100% Standalone Without Desktop CAD Apps)
 """
 import csv
 import html
@@ -500,6 +500,22 @@ def generate_blender_arch_camera_script(project_name: str, cam_height_m: float =
     py_file = out_dir / "setup_arch_camera.py"
     py_file.write_text(f"import bpy, math\ns=bpy.context.scene\ns.unit_settings.system='METRIC'\ncd=bpy.data.cameras.new('Arch_Cam_01')\ncd.lens={focal_mm}; cd.shift_y=0.05\nco=bpy.data.objects.new('Arch_Cam_01',cd)\ns.collection.objects.link(co)\nco.location=(0,-5,{cam_height_m}); co.rotation_euler=(math.radians(90),0,0)\ns.camera=co\n", encoding="utf-8")
     return f"OK: Generated {py_file.relative_to(ROOT)}"
+
+
+@mcp.tool()
+def generate_floorplan_dxf(project_name: str, layout_json_path: str) -> str:
+    """Generate headless R2018 architectural floorplan DXF (meters, standard layers, A3 title block) + 200 DPI PNG preview from layout JSON."""
+    pdir = PROJECTS_DIR / project_name
+    raw_path = Path(layout_json_path)
+    candidates = [raw_path, ROOT / raw_path, pdir / raw_path]
+    resolved_layout = next((c.resolve() for c in candidates if c.exists()), None)
+    if resolved_layout is None:
+        return f"ERROR: Layout JSON not found: {layout_json_path}"
+
+    out_dir = pdir / "05_working_drawings"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_dxf = out_dir / f"{resolved_layout.stem}.dxf"
+    return _run_py("engines/bridges/floorplan_generator.py", [str(resolved_layout), str(out_dxf)])
 
 
 if __name__ == "__main__":

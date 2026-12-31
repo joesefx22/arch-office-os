@@ -1,10 +1,56 @@
 item_code,category,item_name,unit,material_egp,labor_egp,waste_pct,coverage_note,last_updated
+DEM-01,Demolition,Demolition of Existing 12cm Brick Partitions,m2,0,140,0,Manual breaking + stacking debris inside unit,2026-12-31
+DEM-02,Demolition,Hacking and Removal of Old Ceramic Tiles and Mortar,m2,0,115,0,Floors or walls down to slab/brick backing,2026-12-31
+DEM-03,Demolition,Rubble Bagging Lowering and Dump Truck Removal,m3,95,420,10,Heavy-duty sacks + labor + licensed dump haulage,2026-12-31
 BLD-01,Masonry,Red Brick Wall 12cm,m2,220,110,5,Approx 55 bricks/m2,2026-12-31
+BLD-02,Masonry,Red Brick Exterior Wall 25cm,m2,440,185,5,Approx 110 bricks/m2 with cement mortar,2026-12-31
+BLD-03,Masonry,Lightweight Thermal Block Wall 15cm (AAC/Ytong),m2,390,145,5,Thermal/acoustic block with thin-bed adhesive,2026-12-31
+WP-01,Waterproofing,Bathroom Cementitious/Bitumen Waterproofing (Sika/CMB 2 Coats + Test),m2,265,135,10,Floor + 30cm upturn perimeter with 48h flood test,2026-12-31
+WP-02,Waterproofing,Roof Bituminous Membrane Waterproofing (Insomat 4mm + Primer),m2,340,145,12,Torch-applied SBS membrane with 10cm overlaps,2026-12-31
+WP-03,Waterproofing,Roof Thermal Insulation XPS 5cm Blue Foam + Protective Screed,m2,380,160,8,High-density extruded polystyrene + slope concrete,2026-12-31
+PLB-01,Plumbing,Bathroom Complete Foundation (BR/Banninger),lump,12000,6500,5,Feed + Drain without fixtures,2026-12-31
+PLB-02,Plumbing,Kitchen Complete Plumbing Foundation (BR/Banninger Feed + Drain),lump,7800,4200,5,Sink + dishwasher + washing machine + filter points,2026-12-31
+PLB-03,Plumbing,Concealed Shower Mixer & Diverter Box (Grohe/Kludi),unit,11500,1800,0,SmartBox/concealed body + chrome/matte trim plate,2026-12-31
+PLB-04,Plumbing,Wall-Hung WC Concealed Cistern & Toilet Set (Geberit + Duravit/Ideal),unit,19500,2600,0,Includes heavy steel frame + flush plate + soft-close seat,2026-12-31
+PLB-05,Plumbing,Vanity Basin + Single-Lever Mixer & Bottle Trap Set (Ideal/Grohe),unit,8400,1200,0,Countertop or undermount basin with angle valves,2026-12-31
+PLB-06,Plumbing,Walk-In Shower Tempered Glass Partition 10mm Securit,m2,2900,850,5,Clear 10mm tempered glass + stainless U-channel/hinges,2026-12-31
+ELC-01,Electrical,Electrical Point (Conduit+Wire+Box),point,450,250,5,Swedy cable baseline,2026-12-31
+ELC-02,Electrical,Main Distribution Panel 24-Line (Schneider/ABB + Earth Leakage),unit,12500,2800,0,Includes RCCB + main breaker + branch MCBs,2026-12-31
+ELC-03,Electrical,Heavy Appliance Dedicated Power Point 6mm (Oven/Heater/Dryer),point,1350,450,5,Direct line to main panel using 6mm Elsewedy cable,2026-12-31
+ELC-04,Electrical,Low-Current Data / Fiber / TV Point (Cat6 CommScope),point,680,260,5,Dedicated flexible conduit separated from power lines,2026-12-31
+ELC-05,Electrical,Switches & Sockets Finishing Trim Plates (Schneider/Legrand),point,280,85,3,Mechanisms + cover frames after final paint coat,2026-12-31
+ELC-06,Electrical,Smart Wi-Fi/Zigbee Touch Dimmer Switch Module,unit,1650,280,0,Neutral-wired smart scene/dimmer switch module,2026-12-31
+HVAC-01,HVAC,Split AC Pre-Piping (South African Copper + Armaflex + Drain + Power),point,5800,1800,5,Up to 6m insulated copper run + UPVC drain + 4mm power,2026-12-31
+HVAC-02,HVAC,Concealed Ducted AC Galvanized Sheet Ducting & Fiberglass Insulation,m2,1150,520,10,24-gauge GI sheet + acoustic/thermal blanket,2026-12-31
+HVAC-03,HVAC,Linear Slot Air Diffuser & Insulated Plenum Box (Powder Coated),m,1950,480,5,Architectural slim-slot aluminum diffuser,2026-12-31
 PLS-01,Plastering,Interior Cement Plastering (Mohara),m2,95,85,10,Avg 2.5cm thickness,2026-12-31
+PLS-02,Plastering,Galvanized Corner Beads & Steel/Fiberglass Mesh at Column Junctions,m,55,40,8,Prevents hairline shrinkage cracks between brick & RC,2026-12-31
 GYP-01,Ceiling,Flat Gypsum Board Knauf White,m2,260,140,10,Includes omega and C-channels,2026-12-31
 GYP-02,Ceiling,Moisture Resistant Gypsum Green,m2,310,150,10,For bathrooms and kitchens,2026-12-31
-PNT-01,Painting,Full Paint System (Sealer+3 Putty+2 Coats Jotun),m2,135,95,8,1 gallon covers ~10-12 m2/coat,2026-12-31
+GYP-03,Ceiling,Fire-Rated Gypsum Board Knauf Red 12.5mm,m2,360,165,10,For kitchen/corridor fire-rated zones & shafts,2026-12-31
+GYP-04,Ceiling,Gypsum Indirect Cove Light Bulkhead & Curtain Pelmet (Beit Nour),m,240,160,8,Includes framing + corner beads + joint tape,2026-12-31
+GYP-05,Ceiling,Recessed Aluminum Shadow Gap Ceiling Profile (2cm),m,210,115,5,Clean architectural perimeter shadow reveal,2026-12-31
 FLR-01,Flooring,Local/Imported Porcelain 60x120,m2,650,220,12,Includes adhesive and grouting,2026-12-31
 FLR-02,Flooring,HDF Parquet AC4 8mm,m2,520,100,10,Includes foam underlay,2026-12-31
-ELC-01,Electrical,Electrical Point (Conduit+Wire+Box),point,450,250,5,Swedy cable baseline,2026-12-31
-PLB-01,Plumbing,Bathroom Complete Foundation (BR/Banninger),lump,12000,6500,5,Feed + Drain without fixtures,2026-12-31
+FLR-03,Flooring,First-Grade Porcelain Tile 60x60 (Cleopatra/Gemma),m2,480,190,10,Includes cement/adhesive bed + 2mm spacers + grout,2026-12-31
+FLR-04,Flooring,Ceramic Wall & Floor Tiles for Wet Areas (Laser Cut),m2,320,165,10,For bathrooms & kitchens with water-resistant grout,2026-12-31
+FLR-05,Flooring,Natural Engineered Oak Wood Parquet 14mm (Glue-Down),m2,2450,380,10,Multi-ply European oak top layer + PU adhesive,2026-12-31
+FLR-SK,Flooring,Floor Skirting 10cm (Porcelain/HDF/Moisture-Resistant MDF),m,145,65,8,Flush or surface-mounted mitered skirting along dry walls,2026-12-31
+MRB-01,Marble,Natural Marble Flooring & Steps (Galala/Sunny/Triesta 2cm),m2,1350,420,12,Includes mortar bed + diamond honing + polishing,2026-12-31
+MRB-02,Marble,Imported Quartz/Granite Kitchen Countertop & 15cm Backsplash,m,4800,850,5,60cm depth + sink/hob cutouts + polished bullnose edge,2026-12-31
+MRB-03,Marble,Natural Marble Door Thresholds & Window Sills (25cm Width),m,420,140,5,2cm bevelled edge marble sills with drip groove,2026-12-31
+CRP-01,Carpentry,Interior Flush/Veneered Wood Door Complete (Frame+Leaf+Architrave+Lock),unit,9500,1600,0,Swedish pine core + oak/lacquer finish + hinges & handle,2026-12-31
+CRP-02,Carpentry,Armored Steel-Core Main Entrance Door (Turkish/Italian Lock),unit,24500,2400,0,100x215cm multi-bolt security door + wood cladding,2026-12-31
+CRP-03,Carpentry,Fluted Natural Oak Veneer Wall Cladding on MDF Backing,m2,2650,680,10,CNC/slatted veneer panels + matte polyurethane finish,2026-12-31
+CRP-04,Carpentry,Custom Kitchen Cabinets (Green Moisture MDF + HPL/PolyLac + Blum),m,13500,2200,0,Upper + lower units per linear meter with soft-close hardware,2026-12-31
+CRP-05,Carpentry,Built-In Wardrobe & Dressing Unit (18mm Melamine/HPL + Soft Close),m2,6800,1250,5,Measured by front elevation area + internal drawers/rods,2026-12-31
+ALU-01,Aluminum,Thermal-Break Double-Glazed Aluminum Windows & Balcony Doors (PS/Jumbo),m2,6200,950,0,6+12+6mm double glass + EPDM gaskets + Italian hardware,2026-12-31
+ALU-02,Aluminum,Motorized Aluminum Rolling Shutter Box & Insulated Slats,m2,3600,650,0,Somfy/tubular motor + insulated foam aluminum slats,2026-12-31
+ALU-03,Aluminum,Pleated Fiberglass Fly Screen Sliding Track,m2,950,250,0,Matched powder-coated aluminum sub-frame,2026-12-31
+PNT-01,Painting,Full Paint System (Sealer+3 Putty+2 Coats Jotun),m2,135,95,8,1 gallon covers ~10-12 m2/coat,2026-12-31
+PNT-02,Painting,Decorative Microcement Seamless Wall/Floor Coating (3 Layers + Sealer),m2,1450,650,10,Includes fiberglass mesh + primer + matte PU topcoat,2026-12-31
+PNT-03,Painting,Textured Limewash / Mineral Matte Decorative Finish (Jotun Lady Minerals),m2,340,190,10,Artisan brush-applied mineral plaster texture + sealer,2026-12-31
+LGT-01,Lighting,Recessed Trimless Magnetic Track System 48V (Track+Driver+Modules),m,2850,480,5,Includes MeanWell 48V driver + 3000K CRI>=90 spots/linear bars,2026-12-31
+LGT-02,Lighting,Anti-Glare Deep Recessed LED Spotlight (7W-12W 3000K CRI>=90),unit,520,120,3,UGR<16 honeycomb/baffle architectural downlight,2026-12-31
+LGT-03,Lighting,Architectural Aluminum Recessed LED Strip Profile + Diffuser + 24V Driver,m,440,150,5,High-density COB 3000K/2700K strip with opal cover,2026-12-31
+LGT-04,Lighting,IP65 Waterproof Wet-Area Recessed Downlight (Bathroom/Shower),unit,640,140,3,Sealed wet-zone fixture 3000K-4000K CRI>=90,2026-12-31

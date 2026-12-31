@@ -1,7 +1,8 @@
 """
 ARCH-OFFICE-OS Unified BOQ & Costing Engine:
 Reads rooms_spec.json (or CAD plan_data.json fallback) + vault/databases/boq_prices_local.csv,
-deducts door/window openings from wall plaster & paint, adds standard waste factors,
+deducts door/window openings from wall plaster & paint, derives waterproofing, aluminum glazing,
+interior doors, skirting, and HVAC pre-piping points, adds standard waste factors,
 and generates a multi-sheet styled Excel BOQ with 100% LIVE Excel formulas + technical_specs.md.
 
 Usage:
@@ -21,6 +22,12 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 PRICES_CSV = ROOT / "vault" / "databases" / "boq_prices_local.csv"
 SUPPLIERS_JSON = ROOT / "vault" / "databases" / "suppliers_catalog.json"
 
+NON_HABITABLE_KEYWORDS = (
+    "corridor", "hallway", "passage", "lobby", "foyer",
+    "storage", "store", "closet", "dressing", "utility",
+    "laundry", "balcony", "terrace", "wc", "bath", "kitchen",
+)
+
 DEFAULT_SAMPLE_ROOMS = {
     "project_title": "Sample Residential Finishing Project",
     "style": "Warm Minimalism",
@@ -35,7 +42,8 @@ DEFAULT_SAMPLE_ROOMS = {
     "extra_new_brick_wall_m2": 14.0,
 }
 
-def load_prices():
+
+def load_prices() -> dict:
     prices = {}
     with PRICES_CSV.open("r", encoding="utf-8") as f:
         for row in csv.DictReader(f):
@@ -49,6 +57,7 @@ def load_prices():
                 "note": row["coverage_note"],
             }
     return prices
+
 
 def load_or_create_rooms_spec(project_dir: Path) -> dict:
     for candidate in (project_dir / "06_boq_delivery" / "rooms_spec.json", project_dir / "02_concept" / "rooms_spec.json"):
@@ -90,28 +99,47 @@ def load_or_create_rooms_spec(project_dir: Path) -> dict:
     out.write_text(json.dumps(spec, ensure_ascii=False, indent=2), encoding="utf-8")
     return spec
 
-def compute_quantities(spec: dict) -> list:
-    h = float(spec.get("ceiling_height_m", 2.9))
-    door_area = 0.95 * 2.15  # standard door deduction m2
 
-    totals = {
+def _is_habitable_dry_room(room: dict) -> bool:
+    if room.get("wet_area", False):
+        return False
+    name_l = str(room.get("name", "")).lower()
+    return not any(kw in name_l for kw in NON_HABITABLE_KEYWORDS)
+
+
+def compute_quantities(spec: dict) -> list[tuple[str, float]]:
+    h = float(spec.get("ceiling_height_m", 2.9))
+    door_width_m = 0.95
+    door_height_m = 2.15
+    door_area = door_width_m * door_height_m  # standard door deduction m2
+    wp_upturn_m = 0.30  # 30cm perimeter waterproofing upturn
+
+    totals: dict[str, float] = {
         "BLD-01": float(spec.get("extra_new_brick_wall_m2", 0.0)),
+        "WP-01": 0.0,
         "PLS-01": 0.0,
         "GYP-01": 0.0,
         "GYP-02": 0.0,
         "PNT-01": 0.0,
         "FLR-01": 0.0,
         "FLR-02": 0.0,
+        "FLR-SK": 0.0,
+        "CRP-01": 0.0,
+        "ALU-01": 0.0,
         "ELC-01": 0.0,
         "PLB-01": 0.0,
+        "HVAC-01": 0.0,
     }
 
     for r in spec.get("rooms", []):
         L, W = float(r["length_m"]), float(r["width_m"])
         floor_area = L * W
-        perim = 2 * (L + W)
-        openings = int(r.get("doors_count", 1)) * door_area + float(r.get("windows_area_m2", 1.5))
+        perim = 2.0 * (L + W)
+        doors_cnt = int(r.get("doors_count", 1))
+        win_area = float(r.get("windows_area_m2", 1.5))
+        openings = doors_cnt * door_area + win_area
         net_wall_area = max(perim * h - openings, 0.0)
+        is_wet = bool(r.get("wet_area", False))
 
         # Floors & ceilings
         fcode = r.get("floor_code", "FLR-01")
@@ -119,19 +147,31 @@ def compute_quantities(spec: dict) -> list:
         totals[fcode] = totals.get(fcode, 0.0) + floor_area
         totals[ccode] = totals.get(ccode, 0.0) + floor_area
 
-        # Walls: dry rooms get plaster + paint; wet rooms get plaster (tile backing) + ceiling paint only
+        # Aluminum glazing & interior wood doors
+        totals["ALU-01"] += max(win_area, 0.0)
+        totals["CRP-01"] += max(doors_cnt, 0)
+
+        # Walls, waterproofing, skirting, plumbing, HVAC
         totals["PLS-01"] += net_wall_area
-        if r.get("wet_area", False):
-            totals["PNT-01"] += floor_area  # ceiling paint
+        if is_wet:
+            totals["PNT-01"] += floor_area  # ceiling paint only for tiled wet zones
             totals["PLB-01"] += 1
+            # WP-01: wet-area floor + 30cm upturn perimeter
+            totals["WP-01"] += floor_area + (perim * wp_upturn_m)
         else:
             totals["PNT-01"] += net_wall_area + floor_area  # walls + ceiling
+            # FLR-SK: dry-room perimeter minus door widths
+            totals["FLR-SK"] += max(perim - (doors_cnt * door_width_m), 0.0)
+            # HVAC-01: 1 AC pre-piping point per dry habitable room, 2 for rooms > 28 m2
+            if _is_habitable_dry_room(r):
+                totals["HVAC-01"] += 2 if floor_area > 28.0 else 1
 
         totals["ELC-01"] += int(r.get("elec_points", 8))
 
     return [(code, round(qty, 2)) for code, qty in totals.items() if qty > 0]
 
-def generate_boq(project_dir: Path):
+
+def generate_boq(project_dir: Path) -> Path:
     prices = load_prices()
     spec = load_or_create_rooms_spec(project_dir)
     qty_rows = compute_quantities(spec)
@@ -156,12 +196,16 @@ def generate_boq(project_dir: Path):
     thin = Side(border_style="thin", color="CBD5E1")
     border = Border(left=thin, right=thin, top=thin, bottom=thin)
 
-    # --- Sheet 2: Detailed BOQ (all live formulas) ---
+    # --- Sheet 2: Detailed BOQ (100% live formulas) ---
     ws_det["A1"] = f"ARCH-OFFICE-OS — Bill of Quantities ({spec.get('project_title', project_dir.name)})"
     ws_det["A1"].font = title_font
     ws_det["A2"] = f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M')} | Style: {spec.get('style', '')} | Currency: EGP"
 
-    headers = ["Code", "Category", "Item Description", "Unit", "Net Qty", "Waste %", "Gross Qty", "Material/Unit", "Labor/Unit", "Total Cost (EGP)", "Engineering Notes"]
+    headers = [
+        "Code", "Category", "Item Description", "Unit", "Net Qty",
+        "Waste %", "Gross Qty", "Material/Unit", "Labor/Unit",
+        "Total Cost (EGP)", "Engineering Notes",
+    ]
     for col_i, h_text in enumerate(headers, 1):
         c = ws_det.cell(row=4, column=col_i, value=h_text)
         c.fill = dark_fill
@@ -218,11 +262,11 @@ def generate_boq(project_dir: Path):
     c_grand.number_format = "#,##0.00"
     c_grand.border = border
 
-    widths = [10, 14, 38, 8, 11, 10, 12, 14, 13, 18, 34]
+    widths = [10, 15, 44, 8, 11, 10, 12, 14, 13, 18, 40]
     for idx, w in enumerate(widths, 1):
         ws_det.column_dimensions[get_column_letter(idx)].width = w
 
-    # --- Sheet 3: Room Schedule ---
+    # --- Sheet 3: Room Schedule (100% live area, perimeter & total formulas) ---
     ws_rooms["A1"] = "Architectural Room Schedule (Source of BOQ Quantities)"
     ws_rooms["A1"].font = title_font
     r_headers = ["Room Name", "Length (m)", "Width (m)", "Floor Area (m2)", "Perimeter (m)", "Doors", "Windows (m2)", "Elec Points", "Wet Area"]
@@ -230,7 +274,9 @@ def generate_boq(project_dir: Path):
         c = ws_rooms.cell(row=3, column=ci, value=ht)
         c.fill = dark_fill
         c.font = white_bold
+        c.alignment = Alignment(horizontal="center", vertical="center")
         c.border = border
+
     rr = 4
     for r in spec.get("rooms", []):
         ws_rooms.cell(row=rr, column=1, value=r["name"])
@@ -243,14 +289,25 @@ def generate_boq(project_dir: Path):
         ws_rooms.cell(row=rr, column=8, value=r.get("elec_points", 8))
         ws_rooms.cell(row=rr, column=9, value="Yes" if r.get("wet_area") else "No")
         for ci in range(1, 10):
-            ws_rooms.cell(row=rr, column=ci).border = border
+            cell = ws_rooms.cell(row=rr, column=ci)
+            cell.border = border
+            if ci in (2, 3, 4, 5, 7):
+                cell.number_format = "#,##0.00"
         rr += 1
-    ws_rooms.cell(row=rr, column=3, value="TOTAL AREA").font = bold_font
-    ws_rooms.cell(row=rr, column=4, value=f"=SUM(D4:D{rr-1})").font = bold_font
+
+    ws_rooms.cell(row=rr, column=3, value="TOTALS").font = bold_font
+    for ci, col_let in ((4, "D"), (5, "E"), (6, "F"), (7, "G"), (8, "H")):
+        tc = ws_rooms.cell(row=rr, column=ci, value=f"=SUM({col_let}4:{col_let}{rr - 1})")
+        tc.font = bold_font
+        tc.fill = sub_fill
+        tc.border = border
+        if ci in (4, 5, 7):
+            tc.number_format = "#,##0.00"
+
     for ci, w in enumerate([24, 12, 12, 16, 14, 9, 14, 12, 10], 1):
         ws_rooms.column_dimensions[get_column_letter(ci)].width = w
 
-    # --- Sheet 1: Executive Summary (Linked via Formulas) ---
+    # --- Sheet 1: Executive Summary (100% Linked via Live Formulas) ---
     ws_sum["A1"] = f"Executive Cost Summary — {spec.get('project_title', project_dir.name)}"
     ws_sum["A1"].font = title_font
     summary_rows = [
@@ -280,18 +337,28 @@ def generate_boq(project_dir: Path):
     wb.save(xlsx_path)
 
     # Also write numeric snapshot JSON for Presentation Engine + Technical Specs MD
-    est_direct = sum(round(qty * (1 + prices[c]["waste_pct"]/100.0) * (prices[c]["material_egp"] + prices[c]["labor_egp"]), 2) for c, qty in qty_rows if c in prices)
+    est_direct = 0.0
+    for code, qty in qty_rows:
+        if code in prices:
+            p = prices[code]
+            gross = round(qty * (1.0 + p["waste_pct"] / 100.0), 2)
+            est_direct += round(gross * (p["material_egp"] + p["labor_egp"]), 2)
+    est_direct = round(est_direct, 2)
+    est_sup = round(est_direct * 0.10, 2)
+    est_grand = round(est_direct + est_sup, 2)
+
     total_area = round(sum(float(r["length_m"]) * float(r["width_m"]) for r in spec.get("rooms", [])), 2)
     snapshot = {
         "project_title": spec.get("project_title", project_dir.name),
         "style": spec.get("style", "Architectural Project"),
         "total_area_m2": total_area,
-        "direct_cost_egp": round(est_direct, 2),
-        "supervision_10pct_egp": round(est_direct * 0.10, 2),
-        "grand_total_egp": round(est_direct * 1.10, 2),
-        "cost_per_m2_egp": round((est_direct * 1.10) / total_area, 2) if total_area > 0 else 0,
+        "direct_cost_egp": est_direct,
+        "supervision_10pct_egp": est_sup,
+        "grand_total_egp": est_grand,
+        "cost_per_m2_egp": round(est_grand / total_area, 2) if total_area > 0 else 0,
         "excel_file": xlsx_path.name,
         "items_count": len(qty_rows),
+        "item_codes": [code for code, _ in qty_rows if code in prices],
     }
     (out_dir / "boq_summary.json").write_text(json.dumps(snapshot, ensure_ascii=False, indent=2), encoding="utf-8")
 
@@ -313,7 +380,9 @@ def generate_boq(project_dir: Path):
         spec_lines.append(f"- **{cat}:** {', '.join(brands)}")
 
     (out_dir / "technical_specs.md").write_text("\n".join(spec_lines), encoding="utf-8")
-    print(f"OK: Live-formula Excel BOQ saved to {xlsx_path} (Grand Total: {snapshot['grand_total_egp']:,.0f} EGP)")
+    print(f"OK: Live-formula Excel BOQ saved to {xlsx_path} ({len(qty_rows)} items, Grand Total: {snapshot['grand_total_egp']:,.0f} EGP)")
+    return xlsx_path
+
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
