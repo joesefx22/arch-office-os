@@ -518,7 +518,7 @@ def render_dxf_preview(
     return preview_path
 
 
-def generate_floorplan(layout_data: dict[str, Any], out_dxf_path: Path, export_template: bool = True) -> dict[str, Any]:
+def generate_floorplan(layout_data: dict[str, Any], out_dxf_path: Path, export_template: bool = False) -> dict[str, Any]:
     """Build architectural floorplan DXF + 200 DPI PNG preview from layout dictionary."""
     rooms = layout_data.get("rooms", [])
     if not rooms:
@@ -916,9 +916,9 @@ def generate_floorplan(layout_data: dict[str, Any], out_dxf_path: Path, export_t
     preview_path = out_dxf_path.with_name(f"{out_dxf_path.stem}_preview.png")
     render_dxf_preview(doc, preview_path, bounds, dpi=200)
 
-    # Ensure reusable blank A3 title block template exists
+    # Write reusable blank A3 title block ONLY when missing or explicitly requested
     template_path = None
-    if export_template:
+    if export_template or not BLANK_TITLE_BLOCK_PATH.exists():
         template_path = export_blank_title_block(BLANK_TITLE_BLOCK_PATH)
 
     return {
@@ -949,7 +949,11 @@ def main() -> None:
     )
     parser.add_argument("layout_json", nargs="?", help="Path to JSON floorplan layout file")
     parser.add_argument("output_dxf", nargs="?", help="Optional output .dxf path")
-    parser.add_argument("--export-template", action="store_true", help="Export blank A3_arch_office.dxf template only")
+    parser.add_argument(
+        "--export-template",
+        action="store_true",
+        help="Force export/overwrite blank A3_arch_office.dxf template (standalone or with floorplan)",
+    )
     args = parser.parse_args()
 
     if args.export_template and not args.layout_json:
@@ -969,7 +973,7 @@ def main() -> None:
     layout_data = json.loads(layout_path.read_text(encoding="utf-8"))
     out_dxf = Path(args.output_dxf).resolve() if args.output_dxf else _resolve_default_output(layout_path)
 
-    result = generate_floorplan(layout_data, out_dxf, export_template=True)
+    result = generate_floorplan(layout_data, out_dxf, export_template=bool(args.export_template))
     print(f"OK: Floorplan DXF saved to {result['dxf_path']}")
     print(f"OK: 200 DPI preview PNG saved to {result['preview_png']}")
     if result["title_block_template"]:
