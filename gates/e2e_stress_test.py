@@ -1,8 +1,9 @@
 r"""
-ARCH-OFFICE-OS End-to-End 12-Subsystem Master Stress Test Suite (v2.0.0)
-Verifies all headless engines, databases, templates, native 15-tool MCP registry,
+ARCH-OFFICE-OS End-to-End 13-Subsystem Master Stress Test Suite (v2.1.0)
+Verifies all headless engines, databases, templates, native 16-tool MCP registry,
 Supervisor Hub v2 HTTP & Redline endpoints, Telegram Site Bot, FFmpeg video stitching,
-and strict QA hard gate rules with ZERO desktop CAD software installed.
+strict QA hard gate rules, Brain Completeness Audit, and Vision-capable Book-to-Skill
+factory with ZERO desktop CAD software installed.
 
 Usage:
   .\.venv\Scripts\python.exe gates\e2e_stress_test.py
@@ -254,7 +255,7 @@ def test_4_gemini_client_config_sanity() -> None:
     record("4. gemini_client.py Configuration Sanity (Secret-Safe)", ok, detail)
 
 
-def test_5_native_15_tool_mcp_server() -> None:
+def test_5_native_16_tool_mcp_server() -> None:
     import engines.bridges.arch_office_mcp as m
 
     tools = []
@@ -282,6 +283,7 @@ def test_5_native_15_tool_mcp_server() -> None:
         "generate_autocad_layers_lisp",
         "generate_blender_arch_camera_script",
         "generate_floorplan_dxf",
+        "ingest_book_to_skill",
     }
 
     # Exercise core offline MCP tool functions directly
@@ -313,7 +315,7 @@ def test_5_native_15_tool_mcp_server() -> None:
             bf.unlink(missing_ok=True)
 
     ok = (
-        len(tools) == 15
+        len(tools) == 16
         and set(tools) == expected_tools
         and len(vault_rows) >= 1
         and len(ph_rows) >= 1
@@ -324,10 +326,10 @@ def test_5_native_15_tool_mcp_server() -> None:
         and cam_msg.startswith("OK:") and cam_file.exists()
     )
     detail = (
-        f"tools={len(tools)}/15, vault_hits={len(vault_rows)}, polyhaven_hits={len(ph_rows)}, "
+        f"tools={len(tools)}/16, vault_hits={len(vault_rows)}, polyhaven_hits={len(ph_rows)}, "
         f"9_dbs_ok={dbs_ok}, backup+lisp+blender_ok={backup_msg.startswith('OK:') and lisp_file.exists() and cam_file.exists()}"
     )
-    record("5. Native 15-Tool arch_office_mcp.py (Vault + Poly Haven + 9 DBs + Scripts)", ok, detail)
+    record("5. Native 16-Tool arch_office_mcp.py (Vault + Poly Haven + 9 DBs + Scripts + Book Factory)", ok, detail)
 
 
 def test_6_55_item_boq_and_technical_specs() -> None:
@@ -670,12 +672,114 @@ def test_12_final_hard_qa_gate_and_dxf_audit() -> None:
     record("12. Final Hard qa_check.py (9 DBs + Live Excel + DXF Audit)", ok, detail)
 
 
+def test_13_brain_completeness_and_book_factory() -> None:
+    try:
+        import pymupdf as fitz
+    except ImportError:
+        import fitz  # type: ignore[no-redef]
+
+    from gates.qa_check import check_brain_completeness
+    import engines.bridges.arch_office_mcp as mcp_mod
+
+    # 13A: Run CLI qa_check.py --check-brain + direct brain completeness audit
+    r_brain = subprocess.run(
+        [sys.executable, str(ROOT / "gates" / "qa_check.py"), str(TEMPLATE_PROJ), "--check-brain"],
+        capture_output=True, text=True,
+    )
+    brain_errs, brain_stats = check_brain_completeness()
+
+    # 13B: Test lightweight Vision-capable book_to_skill.py + MCP ingest_book_to_skill
+    # using a synthetic 3-page architectural PDF (2 text pages + 1 low-text diagram page)
+    # and clean up the temporary generated skill directory afterwards so .agent/skills/ stays spotless.
+    temp_skill_dir = ROOT / ".agent" / "skills" / "book-e2e-tmp-arch-guide"
+    book_ok = False
+    book_detail = ""
+    try:
+        with tempfile.TemporaryDirectory(prefix="arch_e2e_book_") as tmp:
+            pdf_path = Path(tmp) / "e2e_tmp_arch_guide.pdf"
+            doc = fitz.open()
+
+            p1 = doc.new_page()
+            p1.insert_text(
+                (50, 72),
+                "# Chapter 1: Corridor & Stair Ergonomics\n\n"
+                "Residential corridors must maintain a minimum clear width of 100 cm and ideal width of 120 cm.\n"
+                "Public corridors require at least 150 cm clear width per Egyptian Building Law 119/2008.\n"
+                "Stair geometry follows Blondel's formula 2R + T = 60 to 64 cm (R <= 17 cm, T >= 28 cm).\n",
+                fontsize=11,
+            )
+
+            p2 = doc.new_page()
+            p2.insert_text(
+                (50, 72),
+                "## Chapter 2: Lighting & Bathroom Waterproofing\n\n"
+                "Living rooms target 150-300 lux at 2700K-3000K with CRI >= 90 for warm material rendering.\n"
+                "Wet zones require 2-coat cementitious waterproofing upturned 20 cm on perimeter walls and 180 cm in showers.\n"
+                "All bathroom fixtures near wet zones must meet IP44 minimum and IP65 inside shower enclosures.\n",
+                fontsize=11,
+            )
+
+            # Page 3 simulates a scanned/diagram-only architectural plate (< 80 chars -> must be flagged & reported)
+            p3 = doc.new_page()
+            p3.insert_text((50, 72), "Fig 3.1", fontsize=11)
+
+            doc.save(str(pdf_path))
+            doc.close()
+
+            mcp_out = mcp_mod.ingest_book_to_skill(str(pdf_path), vision_pages=0)
+
+            skill_md = temp_skill_dir / "SKILL.md"
+            ref_dir = temp_skill_dir / "references"
+            report_md = temp_skill_dir / "verification_report.md"
+
+            if skill_md.exists() and ref_dir.exists() and report_md.exists():
+                skill_lines = skill_md.read_text(encoding="utf-8").splitlines()
+                ref_files = sorted(ref_dir.glob("*.md"))
+                report_txt = report_md.read_text(encoding="utf-8")
+                book_ok = (
+                    "OK: Created" in mcp_out
+                    and len(skill_lines) < 150
+                    and any("name: book-e2e-tmp-arch-guide" in ln for ln in skill_lines)
+                    and len(ref_files) >= 1
+                    and all(rf.stat().st_size > 20 for rf in ref_files)
+                    and "| 3 |" in report_txt
+                    and "Flagged Scanned/Diagram Pages (< 80 chars):** 1" in report_txt
+                )
+                book_detail = (
+                    f"skill_lines={len(skill_lines)} (<150), refs={len(ref_files)}, "
+                    f"scanned_page_flagged={'| 3 |' in report_txt}"
+                )
+            else:
+                book_detail = f"missing outputs ({mcp_out[:140]})"
+    finally:
+        if temp_skill_dir.exists():
+            shutil.rmtree(temp_skill_dir, ignore_errors=True)
+
+    cleaned_ok = not temp_skill_dir.exists()
+    ok = (
+        r_brain.returncode == 0
+        and "QA GATE: PASS" in r_brain.stdout
+        and len(brain_errs) == 0
+        and book_ok
+        and cleaned_ok
+    )
+    detail = (
+        f"ergo={brain_stats['ergonomics_rules']}, mat={brain_stats['materials_specs']}, "
+        f"paints={brain_stats['paints_colors']}, boq={brain_stats['boq_items']}, "
+        f"styles={brain_stats['style_playbooks']}, vault={brain_stats['vault_design_cards']}, "
+        f"cad={brain_stats['local_cad_blocks']}, details={brain_stats['local_shop_details']}, "
+        f"ph={brain_stats['polyhaven_total']}, mcp={brain_stats['mcp_tools']}/16; "
+        f"book_factory=({book_detail}, cleanup={cleaned_ok})"
+    )
+    record("13. Brain Completeness Audit (--check-brain) & Vision Book-to-Skill Factory", ok, detail)
+
+
 def main() -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
     print("====================================================================")
-    print("  ARCH-OFFICE-OS v2.0.0 — 12-SUBSYSTEM MASTER E2E STRESS TEST")
+    print("  ARCH-OFFICE-OS v2.1.0 — 13-SUBSYSTEM MASTER E2E STRESS TEST")
     print("====================================================================")
     _ensure_smoke_project()
 
@@ -684,7 +788,7 @@ def main() -> None:
         test_2_format_bridge_dxf_inspection,
         test_3_multimodal_intake_pipeline,
         test_4_gemini_client_config_sanity,
-        test_5_native_15_tool_mcp_server,
+        test_5_native_16_tool_mcp_server,
         test_6_55_item_boq_and_technical_specs,
         test_7_render_prompt_pack_and_critique,
         test_8_ffmpeg_1080p_walkthrough_video,
@@ -692,6 +796,7 @@ def main() -> None:
         test_10_supervisor_hub_http_and_redline_endpoint,
         test_11_telegram_site_bot_syntax_and_graceful_config,
         test_12_final_hard_qa_gate_and_dxf_audit,
+        test_13_brain_completeness_and_book_factory,
     ]
     for fn in tests:
         try:

@@ -1,5 +1,8 @@
-markitdown[all]
-docling
+# Core lightweight packages (Fast PDF text/table + 150 DPI Vision OCR + Office fallback)
 pymupdf
-openpyxl
-ezdxf
+markitdown
+pillow
+requests
+
+# Optional heavy local layout-OCR engine (requires PyTorch; NOT needed when using PyMuPDF + Gemini Vision)
+# docling

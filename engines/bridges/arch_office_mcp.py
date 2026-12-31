@@ -1,5 +1,5 @@
 """
-ARCH-OFFICE-OS Native MCP Server (15 Tools — Works 100% Standalone Without Desktop CAD Apps)
+ARCH-OFFICE-OS Native MCP Server (16 Tools — Works 100% Standalone Without Desktop CAD Apps)
 """
 import csv
 import html
@@ -516,6 +516,21 @@ def generate_floorplan_dxf(project_name: str, layout_json_path: str) -> str:
     out_dir.mkdir(parents=True, exist_ok=True)
     out_dxf = out_dir / f"{resolved_layout.stem}.dxf"
     return _run_py("engines/bridges/floorplan_generator.py", [str(resolved_layout), str(out_dxf)])
+
+
+@mcp.tool()
+def ingest_book_to_skill(filename: str = "", vision_pages: int = 0) -> str:
+    """Convert an architectural PDF/DOCX/PPTX/XLSX/MD book into a compact .agent/skills/book-<slug>/ skill using PyMuPDF + optional Gemini Vision extraction for scanned/diagram pages."""
+    args = ["--vision-pages", str(max(0, int(vision_pages)))]
+    clean_name = (filename or "").strip()
+    if clean_name:
+        raw_path = Path(clean_name)
+        candidates = [raw_path, ROOT / clean_name, ROOT / "vault" / "raw_books" / clean_name]
+        resolved = next((c.resolve() for c in candidates if c.exists() and c.is_file()), None)
+        if resolved is None:
+            return f"ERROR: Book file not found: {filename}"
+        args = ["--file", str(resolved), *args]
+    return _run_py("engines/book_factory/book_to_skill.py", args)
 
 
 if __name__ == "__main__":

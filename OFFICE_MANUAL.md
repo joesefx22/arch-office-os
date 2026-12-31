@@ -1,20 +1,20 @@
-# ARCH-OFFICE-OS v2.0 — دستور تشغيل المكتب المعماري المُدار بالذكاء الاصطناعي
+# ARCH-OFFICE-OS v2.1 — دستور تشغيل المكتب المعماري المُدار بالذكاء الاصطناعي
 
 ## 1. فلسفة المكتب ودور المشرف
 - **المهندس المعماري = Principal Architect (المدير والمشرف فقط):** يضع ملخص المشروع، يختار البديل التصميمي، يراجع بالعين عبر **لوحة المهندس المشرف (Supervisor Hub v2)** أو **تعديلات القلم الأحمر (Redline Canvas)**، ويمنح الموافقة عند كل بوابة.
-- **Antigravity = المدير التنفيذي والعقل المنسّق:** يوزّع المهام على الأقسام الـ 6، يشغّل السكريبتات والـ 15 أداة MCP المستقلة، يدير خط الإنتاج بالكامل **بدون أي برامج CAD مكتبية** (Headless Standalone Mode)، يراجع الجودة عبر البوابة الصارمة `qa_check.py`، ويشيل العبء الروتيني بالكامل.
+- **Antigravity = المدير التنفيذي والعقل المنسّق:** يوزّع المهام على الأقسام الـ 6، يشغّل السكريبتات والـ **16 أداة MCP المستقلة**، يدير خط الإنتاج بالكامل **بدون أي برامج CAD مكتبية** (Headless Standalone Mode)، يراجع الجودة واكتمال العقل المعماري عبر البوابة الصارمة `qa_check.py --check-brain`، ويشيل العبء الروتيني بالكامل.
 
 ---
 
 ## 2. القواعد الذهبية غير القابلة للكسر (Hard Rules)
 1. **Plan → QA Gate → Visual Preview → Architect Approval → Execute:** ممنوع تنفيذ أي تعديل نهائي على ملفات CAD أو BIM أو إرسال ريندر ثقيل قبل عرض الخطة وأخذ موافقة المشرف.
 2. **صفر تأليف للأرقام (Zero Fabrication):**
-   - أي بُعد أو خلوص حركة يُؤخذ من `vault/databases/ergonomics_rules.json` أو مهارات الكتب المعتمدة.
-   - أي مقاس لوح أو بلاط يُؤخذ من `vault/databases/materials_specs.json`.
+   - أي بُعد أو خلوص حركة يُؤخذ من `vault/databases/ergonomics_rules.json` (204 قاعدة) أو مهارات الكتب المعتمدة.
+   - أي مقاس لوح أو بلاط يُؤخذ من `vault/databases/materials_specs.json` (46 خامة معمارية).
    - أي سعر أو نسبة هالك تُؤخذ من قاعدة الأسعار المصرية ذات **الـ 55 بنداً** `vault/databases/boq_prices_local.csv`.
-   - أي اشتراط قانوني أو نسبة تهوية/إنارة تُؤخذ من `vault/databases/codes_egypt_fire.json`.
-   - أي تنسيق MEP/إنشائي يُؤخذ من `vault/databases/clash_rules.json`، وأي كلفن/لوكس من `vault/databases/lighting_electrical.json`، وأي كود دهان من `vault/databases/paints_colors.json`.
-3. **التحميل عند الطلب (On-Demand Context):** لا تحمّل كل المهارات أو كل ملفات `references/` معاً. حمّل فقط مهارة الدور الحالي وملف المرجع المطلوب للخطوة الحالية.
+   - أي اشتراط قانوني أو نسبة تهوية/إنارة يُؤخذ من `vault/databases/codes_egypt_fire.json` (77 اشتراطاً مصرياً وحريقاً).
+   - أي تنسيق MEP/إنشائي يُؤخذ من `vault/databases/clash_rules.json` (77 قاعدة)، وأي كلفن/لوكس من `vault/databases/lighting_electrical.json`، وأي كود دهان من `vault/databases/paints_colors.json` (55 كود جوتن وGLC).
+3. **التحميل عند الطلب (On-Demand Context):** لا تحمّل كل المهارات أو كل ملفات `references/` معاً. حمّل فقط مهارة الدور الحالي وملف المرجع المطلوب (مثل ملف واحد فقط من موسوعة الطرز الـ 10 التي تغطي 48 طرازاً عالمياً).
 4. **النسخ الاحتياطي الإجباري (Undo Safety):** قبل تعديل أي ملف `.dwg` / `.dxf` / `.blend` / `.rvt` / `.xlsx`، استدعِ أداة `backup_project_file` لنسخ نسخة مؤرخة داخل `projects/<project>/_backups/`.
 5. **المعاينة البصرية الإجبارية:** بعد أي توليد أو تعديل CAD أو 3D أو ريندر، صدّر صورة معاينة (`200 DPI PNG` أو Render) وراجعها بصرياً (`render_router.py critique` عبر `gemini_client.py` أو الفحص البصري المباشر) قبل عرضها على المشرف.
 
@@ -28,7 +28,7 @@
 | **2. الفكرة والتوزيع** | `02_concept/` | `role-02-concept-zoning` | برنامج وظيفي + Zoning + 3 بدائل تصميمية (`concepts_comparison.md`) + ملف الإحداثيات (`layout.json`) وخامات Poly Haven |
 | **3. الكتلة والـ 3D/BIM** | `03_3d_bim/` | `role-03-cad-bim-engineer` | موديل 3D/BIM نظيف بمقاسات حقيقية + سكريبت كاميرا Blender ثنائية النقطة (`setup_arch_camera.py`) |
 | **4. الإخراج والفيديو** | `04_renders/` | `role-04-viz-lighting-artist` + `render_router.py` | باقة برومبتات `render_prompt_pack.json` + ريندر سحابي مجاني على Google Colab GPU + نقد بصري + فيديو Walkthrough 1080p بـ FFmpeg |
-| **5. اللوحات التنفيذية** | `05_working_drawings/` | `floorplan_generator.py` + `role-03-cad-bim-engineer` | لوحة DXF (R2018 بالمتر + خرطوشة A3 وسهم شمال + معاينة 200 DPI PNG) + `setup_arch_office_layers.lsp` |
+| **5. اللوحات التنفيذية** | `05_working_drawings/` | `floorplan_generator.py` + `cad_library_builder.py` + `role-03-cad-bim-engineer` | لوحة DXF (R2018 بالمتر + خرطوشة A3 وسهم شمال + معاينة 200 DPI PNG) + بلوكات وتفاصيل تنفيذية جاهزة + `setup_arch_office_layers.lsp` |
 | **6. الحصر والمقايسات** | `06_boq_delivery/` | `boq_generator.py` + `role-05-boq-cost-engineer` | شيت Excel من 3 ورقات بمعادلات حية 100% (`BOQ_<project>.xlsx`) من قاعدة 55 بنداً + `technical_specs.md` |
 | **7. التسليم والبريزنتيشن** | `06_boq_delivery/` | `build_presentation.py` + `qa_check.py` (`role-06-qa-gatekeeper`) | ملف عرض للعميل (`PPTX` + `RTL HTML/PDF`) + فيديو Walkthrough بعد اجتياز `QA GATE: PASS` |
 
@@ -38,16 +38,19 @@
 - **وحدة الرسم الداخلية للمعماري والداخلي:** المتر (`$INSUNITS = 6` / `m`) وتُثبّت في ملف المشروع `project_meta.json` من أول لحظة ولا تتغير أثناء النقل بين البرامج (تُفحص وتُصحَّح عبر `engines/bridges/format_bridge.py` وتُراقَب صارماً في `gates/qa_check.py`).
 - **تسمية الطبقات القياسية الـ 12 (CAD Layers):**
   `A-WALL`, `A-DOOR`, `A-WIND`, `A-FURN`, `A-DIMS`, `A-TEXT`, `A-CEIL`, `A-FLR`, `A-ELEC`, `A-PLMB`, `S-COLS`, `A-ANNO`.
-- **الخرطوشة القياسية A3:** محفوظة كقالب فارغ جاهز في `templates/title_blocks/A3_arch_office.dxf` وتُدمج تلقائياً عبر `floorplan_generator.py`.
+- **الخرطوشة القياسية A3 ومكتبة البلوكات والتفاصيل:**
+  - الخرطوشة محفوظة في `templates/title_blocks/A3_arch_office.dxf` وتُدمج تلقائياً عبر `floorplan_generator.py`.
+  - مكتبة البلوكات (**37 بلوك DXF بالمتر** في `vault/blocks_cad/`) والتفاصيل التنفيذية (**10 تفاصيل DXF + معاينة 150 DPI PNG** في `vault/shop_details/`) تُولَّد وتُوسَّع برمجياً عبر:
+    `.\.venv\Scripts\python.exe engines\bridges\cad_library_builder.py` ثم `.\.venv\Scripts\python.exe engines\vault_indexer\sync_assets.py`.
 
 ---
 
-## 5. الأدوات الـ 15 في خادم الـ MCP المحلي المستقل (`engines/bridges/arch_office_mcp.py`)
+## 5. الأدوات الـ 16 في خادم الـ MCP المحلي المستقل (`engines/bridges/arch_office_mcp.py`)
 يعمل خادم `arch-office-os` بشكل مستقل تماماً (Zero Desktop CAD) ويوفر لـ Antigravity الأدوات التالية:
-1. `search_design_vault` — البحث النصي السريع (SQLite FTS5) داخل خزنة التصميمات المحلية `vault/design_vault.db`.
+1. `search_design_vault` — البحث النصي السريع (SQLite FTS5) داخل خزنة التصميمات المحلية `vault/design_vault.db` (142+ بطاقة تصميم).
 2. `fetch_web_references` — جلب مراجع معمارية حية مجاناً من الويب (DuckDuckGo HTML/Lite + Wikimedia Commons) مع fallback آمن عند عدم توفر الإنترنت.
 3. `save_design_to_vault` — حفظ المراجع التصميمية المعتمدة في `design_vault.db` + فهرس FTS5 مع منع التكرار.
-4. `search_assets_and_polyhaven` — البحث في كتالوج خامات وHDRI وموديلات Poly Haven + البلوكات المحلية (`vault/assets_index.json`).
+4. `search_assets_and_polyhaven` — البحث في كتالوج خامات وHDRI وموديلات Poly Haven (2,489 أصل) + البلوكات والتفاصيل التنفيذية المحلية (`vault/assets_index.json`).
 5. `query_engineering_db` — الاستعلام المباشر عن أي من قواعد البيانات الهندسية الـ 9 داخل `vault/databases/`.
 6. `backup_project_file` — نسخ احتياطي مؤرخ داخل `_backups/` قبل أي تعديل (Undo Safety).
 7. `run_project_intake` — تشغيل محرك الاستيعاب متعدد الوسائط (`intake_pipeline.py`) على `00_inbox/`.
@@ -59,10 +62,23 @@
 13. `generate_autocad_layers_lisp` — توليد سكريبت AutoLISP (`setup_arch_office_layers.lsp`) لإنشاء الطبقات الـ 12 القياسية.
 14. `generate_blender_arch_camera_script` — توليد سكريبت Python لكاميرا معمارية 2-Point Perspective في Blender / Cloud Colab.
 15. `generate_floorplan_dxf` — توليد مسقط أفقي معماري DXF (R2018 بالمتر + حوائط مزدوجة + أبواب وشبابيك + أبعاد + خرطوشة A3) + معاينة `200 DPI PNG` من ملف `layout.json`.
+16. `ingest_book_to_skill` — تحويل الكتب المعمارية في `vault/raw_books/` (أو ملف محدد) إلى مهارات `.agent/skills/book-<slug>/` باستخدام `PyMuPDF` + استخراج اختياري للصفحات المصوّرة والرسومات التوضيحية عبر Gemini Vision (`vision_pages`).
 
 ---
 
-## 6. قنوات المهندس المشرف والريندر السحابي
+## 6. تغذية العقل المعماري المستمرة (كتب شخصية + صور تصميمات + بلوكات CAD)
+- **مصنع الكتب المعمارية بالرؤية (`engines/book_factory/book_to_skill.py`):**
+  - ضع كتبك الشخصية (مثل كود البناء المصري المصوّر أو Neufert أو Ching بصيغة PDF/DOCX/PPTX/XLSX) داخل `vault/raw_books/`.
+  - شغّل `.\.venv\Scripts\python.exe engines\book_factory\book_to_skill.py --vision-pages 20` (أو `--file <path> --vision-pages 20` لكتاب محدد).
+  - يكتشف المصنع تلقائياً الصفحات المصوّرة/المخططات (`< 80` حرفاً) ويحوّلها بدقة `150 DPI` عبر `gemini_client.py` إلى جداول أبعاد وقواعد Markdown منظمة مع تقرير تدقيق `verification_report.md` وفهرس مدمج `SKILL.md` (< 150 سطراً).
+- **فهرسة صور التصميمات الشخصية (`engines/vault_indexer/vault_db.py`):**
+  - ضع الصور داخل `vault/design_refs/` (مقسمة بمجلدات الطرز) ثم شغّل `.\.venv\Scripts\python.exe engines\vault_indexer\vault_db.py ingest`.
+- **إعادة توليد وتوسيع البلوكات والتفاصيل (`engines/bridges/cad_library_builder.py`):**
+  - أضف أو عدّل البلوكات والتفاصيل ثم شغّل `cad_library_builder.py` متبوعاً بـ `sync_assets.py`.
+
+---
+
+## 7. قنوات المهندس المشرف والريندر السحابي
 - **لوحة المهندس المشرف (Supervisor Hub v2):** تُشغَّل عبر `.\start_hub.ps1` على `http://127.0.0.1:8765` وتضم:
   - إنشاء المشاريع ورفع ملفات `00_inbox/` وتسجيل قرارات الاعتماد عند البوابات.
   - **لوحة القلم الأحمر التفاعلية (Redline Canvas):** الرسم المباشر باللون الأحمر فوق المخططات واللقطات وحفظها تلقائياً في `00_inbox/redline_*.png` + `architect_notes.md`.
@@ -76,13 +92,14 @@
 
 ---
 
-## 7. بروتوكول التواصل مع المشرف وبوابة التحقق النهائية
+## 8. بروتوكول التواصل مع المشرف وبوابة التحقق النهائية
 عند كل بوابة توقف، اعرض على المشرف 3 أشياء فقط بشكل مختصر:
 1. **ملخص ما تم تنفيذه** + نتيجة بوابة الجودة (`QA GATE: PASS` أو ملاحظات).
 2. **معاينة بصرية / أرقام أساسية** للقرار (مع روابط مباشرة للملفات).
 3. **السؤال التنفيذي الواحد:** «نعتمد وننتقل للمرحلة التالية، أم نعدّل نقطة محددة؟»
 
-للتحقق الشامل من سلامة كافة أنظمة المكتب الـ 12 في أي وقت:
+للتحقق الشامل من سلامة كافة أنظمة المكتب الـ 13 واكتمال العقل المعماري في أي وقت:
 ```powershell
+.\.venv\Scripts\python.exe gates\qa_check.py projects\00_template_project --check-brain
 .\.venv\Scripts\python.exe gates\e2e_stress_test.py
 ```
