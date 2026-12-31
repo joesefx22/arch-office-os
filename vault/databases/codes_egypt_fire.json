@@ -1,23 +1,136 @@
 {
-  "version": "1.0",
-  "jurisdiction": "Egypt (Law 119/2008 & Egyptian Fire Code baseline - verify project-specific municipality rules)",
+  "version": "2.0",
+  "jurisdiction": "Egypt — Unified Building Law 119/2008 & Executive Regulations (Decree 144/2009 & updates), Egyptian Code for Fire Protection (ECP 106 / HBRC), and Egyptian Accessibility Code (ECP 601). Always verify local governorate / New Urban Communities Authority (NUCA) plot zoning.",
   "ventilation_and_daylight": {
     "habitable_room_window_to_floor_min_pct": 8,
+    "habitable_room_window_min_area_m2": 1.0,
     "service_room_window_to_floor_min_pct": 10,
+    "service_room_window_min_area_m2": 0.5,
     "min_room_clear_height_cm": 270,
     "min_service_clear_height_cm": 240,
     "min_bedroom_width_cm": 250,
     "min_kitchen_width_cm": 150,
-    "min_bathroom_area_m2": 1.5
+    "min_bathroom_area_m2": 1.5,
+    "mechanical_ventilation_notes": "Allowed for internal bathrooms/kitchenettes in commercial, hotel, or approved ducted mechanical shafts (>= 6-10 ACH exhaust); residential habitable rooms require direct natural daylight & ventilation to street or compliant Finaa."
   },
-  "accessibility": {
-    "ramp_max_slope_ratio": "1:12",
-    "wheelchair_turning_diameter_cm": 150,
-    "min_clear_door_opening_cm": 90
+  "room_minimums": {
+    "habitable_room_min_area_m2": 7.5,
+    "habitable_room_min_width_cm": 250,
+    "master_bedroom_recommended_area_m2": 12.0,
+    "kitchen_min_area_m2": 3.0,
+    "kitchen_min_width_cm": 150,
+    "bathroom_full_min_area_m2": 1.5,
+    "bathroom_full_min_width_cm": 120,
+    "wc_powder_room_min_area_m2": 0.8,
+    "wc_powder_room_min_width_cm": 80,
+    "guard_or_service_room_min_area_m2": 5.0,
+    "guard_or_service_room_min_width_cm": 200
+  },
+  "ceiling_heights_cm": {
+    "habitable_room_clear_min": 270,
+    "habitable_under_beams_or_cove_drop_min": 230,
+    "habitable_drop_area_max_pct_of_room": 25,
+    "service_room_corridor_lobby_min": 230,
+    "service_room_recommended_min": 240,
+    "commercial_shop_ground_floor_min": 300,
+    "commercial_with_mezzanine_min": 450,
+    "basement_garage_clear_under_beams_mep_min": 220,
+    "basement_garage_structural_min": 240
+  },
+  "lightwells_manwar": {
+    "habitable_lightwell_finaa": {
+      "rule": "Must be uncovered from top, clear of projections, and have bottom access + floor drain.",
+      "height_le_10m": {"min_dim_m": 2.5, "min_area_m2": 6.25},
+      "height_10m_to_20m": {"min_dim_formula": "0.25 * H (min 3.0m)", "min_area_formula": "(0.25 * H)^2", "example_16m": {"min_dim_m": 4.0, "min_area_m2": 16.0}},
+      "height_gt_20m": {"min_dim_formula": "0.25 * H (min 5.0m)", "min_area_min_m2": 25.0}
+    },
+    "service_lightwell_manwar": {
+      "rule": "Permitted ONLY for bathrooms, kitchens, and stairwells (never habitable bedrooms/living rooms).",
+      "height_le_10m": {"min_dim_m": 1.0, "min_area_m2": 2.5},
+      "height_10m_to_20m": {"min_dim_m": 1.25, "min_area_m2": 5.0},
+      "height_20m_to_30m": {"min_dim_m": 1.75, "min_area_m2": 7.5},
+      "height_gt_30m": {"min_dim_m": 2.0, "min_area_m2": 10.0}
+    }
+  },
+  "stairs_and_egress": {
+    "residential_stair_clear_width_le_4_units_per_floor_cm": 110,
+    "residential_stair_clear_width_gt_4_units_per_floor_cm": 130,
+    "public_escape_stair_clear_width_min_cm": 120,
+    "max_riser_residential_cm": 17,
+    "max_riser_public_cm": 16.5,
+    "min_tread_residential_cm": 27,
+    "min_tread_public_cm": 30,
+    "max_steps_per_flight_before_landing": 14,
+    "min_landing_depth": "Equal to or greater than stair flight width",
+    "min_stair_headroom_cm": 210,
+    "handrail_height_stairs_cm": 90,
+    "balcony_and_roof_parapet_min_height_cm": 100,
+    "elevator_mandatory_building_height_gt_m": 16,
+    "two_independent_stairs_required_if": [
+      "Building height > 16 m (or > 4 typical floors above ground per ECP 106)",
+      "Floor plate area > 400 m2",
+      "Floor occupant load > 50 persons"
+    ]
   },
   "fire_safety_general": {
     "max_dead_end_corridor_m": 6,
+    "max_dead_end_corridor_sprinklered_office_m": 12,
+    "max_travel_distance_m": {
+      "residential_non_sprinklered": 25,
+      "residential_sprinklered": 40,
+      "office_non_sprinklered": 45,
+      "office_sprinklered": 60,
+      "commercial_mercantile_non_sprinklered": 30,
+      "commercial_mercantile_sprinklered": 45,
+      "assembly_non_sprinklered": 30,
+      "assembly_sprinklered": 45,
+      "hospital_clinic_non_sprinklered": 30,
+      "hospital_clinic_sprinklered": 45
+    },
     "exit_doors_swing": "in direction of egress for high occupancy",
+    "exit_door_min_clear_width_cm": 90,
     "verify_local_civil_defense": true
+  },
+  "fire_doors_and_ratings": {
+    "escape_stairwell_enclosure_wall_hr": 2,
+    "escape_stairwell_fire_door_min": 90,
+    "apartment_entry_door_to_enclosed_corridor_min": 60,
+    "electrical_pump_generator_room_wall_hr": 2,
+    "electrical_pump_generator_room_door_min": 90,
+    "fire_door_mandatory_hardware": [
+      "UL/EN listed hydraulic self-closer",
+      "Panic push bar (exit hardware) on egress side",
+      "Intumescent fire & cold-smoke perimeter seals",
+      "Zero deadbolts or key locks impeding outward egress"
+    ],
+    "active_fire_systems_baseline": {
+      "smoke_detectors": "Addressable or standalone optical smoke detectors in corridors, bedrooms, lobbies; heat detectors in kitchens",
+      "fire_hose_cabinet_coverage_m": 30,
+      "dry_riser_required_height_gt_m": 16,
+      "wet_riser_and_fire_pump_height_gt_m": 28,
+      "emergency_egress_lighting_min_lux": 10,
+      "emergency_battery_backup_min": 90,
+      "mep_slab_penetration_firestopping": "Mandatory 2-hour UL-listed firestop sealant/collars around all risers"
+    }
+  },
+  "accessibility": {
+    "standard": "Egyptian Code for Design of Spaces & Buildings for Persons with Disabilities (ECP 601)",
+    "ramp_max_slope_ratio": "1:12",
+    "ramp_short_threshold_slope_max_ratio": "1:10 (only for rise <= 15 cm)",
+    "ramp_clear_width_min_cm": 120,
+    "ramp_max_rise_per_run_cm": 75,
+    "ramp_landing_min_cm": [150, 150],
+    "ramp_handrails_heights_cm": [70, 90],
+    "ramp_edge_protection_curb_cm": 7,
+    "wheelchair_turning_diameter_cm": 150,
+    "min_clear_door_opening_cm": 90,
+    "max_door_threshold_beveled_cm": 1.5,
+    "accessible_toilet_min_dims_cm": [170, 220],
+    "accessible_toilet_door_swing": "Outward swinging or sliding; never inward blocking wheelchair",
+    "accessible_wc_seat_height_cm": 46,
+    "accessible_grab_bar_height_cm": 80,
+    "accessible_parking_bay_cm": [360, 500],
+    "elevator_accessible_cabin_min_cm": [110, 140],
+    "elevator_control_buttons_height_cm": [90, 120]
   }
 }

@@ -1,11 +1,163 @@
 {
-  "version": "1.0",
+  "version": "2.0",
+  "standards_references": [
+    "CIBSE / SLL Code for Lighting",
+    "EN 12464-1 Light and Lighting of Work Places",
+    "ASHRAE / IES Lighting Handbook",
+    "IEC 60364 / Egyptian Electrical Code"
+  ],
   "spaces": {
-    "living_reception": {"lux_range": [150, 300], "kelvin": "2700K-3000K", "cri_min": 90, "layers": ["ambient_cove", "task_spots", "accent_wallwash"]},
-    "bedroom": {"lux_range": [100, 200], "kelvin": "2700K", "cri_min": 90, "notes": "Avoid direct glare spots above pillows"},
-    "kitchen": {"lux_range": [300, 500], "kelvin": "4000K", "cri_min": 90, "layers": ["general_ceiling", "under_cabinet_led_strip"]},
-    "bathroom": {"lux_range": [200, 350], "kelvin": "3000K-4000K", "ip_rating_wet": "IP44-IP65"},
-    "home_office": {"lux_range": [400, 500], "kelvin": "4000K", "cri_min": 90}
+    "living_reception": {
+      "lux_range": [150, 300],
+      "kelvin": "2700K-3000K",
+      "cri_min": 90,
+      "ip_rating": "IP20",
+      "ugr_max": 19,
+      "layers": ["ambient_cove", "task_spots", "accent_wallwash", "decorative_floor_table_lamps"],
+      "beam_angles": {"ambient_downlight": "36-45 deg", "accent_art_tv_wall": "15-24 deg", "wall_grazing": "linear asymmetric"},
+      "notes": "Put ambient, accent, and decorative circuits on separate dimmable switches (3 scenes: welcome, TV, evening)."
+    },
+    "dining": {
+      "lux_range": [150, 300],
+      "kelvin": "2700K-3000K",
+      "cri_min": 90,
+      "ip_rating": "IP20",
+      "ugr_max": 19,
+      "layers": ["focal_pendant_chandelier", "ambient_cove", "sideboard_accent_spots"],
+      "beam_angles": {"table_focus": "24-36 deg", "ambient": "45 deg"},
+      "notes": "High CRI (90-95+, R9 > 50) renders food tones naturally; hang pendant 75-85 cm above tabletop."
+    },
+    "bedroom": {
+      "lux_range": [100, 200],
+      "kelvin": "2700K",
+      "cri_min": 90,
+      "ip_rating": "IP20",
+      "ugr_max": 16,
+      "layers": ["soft_cove_or_curtain_pelmet", "bedside_reading_pendants_or_sconces", "wardrobe_strip"],
+      "beam_angles": {"bedside_reading": "15-24 deg narrow", "wardrobe_front": "36 deg"},
+      "notes": "Avoid direct glare spots above pillows; install two-way switching at door and both sides of bed."
+    },
+    "kitchen": {
+      "lux_range": [300, 500],
+      "kelvin": "3500K-4000K",
+      "cri_min": 90,
+      "ip_rating": "IP44",
+      "ugr_max": 19,
+      "layers": ["general_ceiling_downlights", "under_cabinet_led_strip", "island_task_pendants"],
+      "beam_angles": {"general_ceiling": "36-60 deg", "island_task": "24-36 deg"},
+      "notes": "Place ceiling downlights 50-60 cm off wall (over counter front edge) so the user's body does not cast shadows on worktop."
+    },
+    "bathroom": {
+      "lux_range": [200, 350],
+      "kelvin": "3000K-4000K",
+      "cri_min": 90,
+      "ip_rating": "IP44-IP65",
+      "ip_rating_wet": "IP44-IP65",
+      "ugr_max": 19,
+      "layers": ["mirror_vertical_or_backlit_cri90", "shower_ip65_downlight", "niche_ip65_strip", "night_sensor_toe_kick"],
+      "beam_angles": {"shower_zone": "24-36 deg deep recessed", "general": "36-45 deg"},
+      "notes": "Never rely solely on an overhead spot at mirror (creates harsh under-eye shadows); use diffused mirror front/side lighting."
+    },
+    "corridor_hallway": {
+      "lux_range": [100, 150],
+      "kelvin": "2700K-3000K",
+      "cri_min": 85,
+      "ip_rating": "IP20",
+      "ugr_max": 22,
+      "layers": ["linear_profile_or_rhythm_downlights", "low_level_foot_lights", "art_wallwash"],
+      "beam_angles": {"rhythm_spots": "24-36 deg", "foot_lights": "asymmetric downward"},
+      "notes": "Avoid monotonous runway dots; pair deep-recessed anti-glare spots with wall grazers or 30 cm step/foot lights."
+    },
+    "staircase": {
+      "lux_range": [150, 200],
+      "kelvin": "2700K-3000K",
+      "cri_min": 85,
+      "ip_rating": "IP20",
+      "ugr_max": 19,
+      "layers": ["step_nosing_or_wall_recessed_lights", "double_height_feature_pendant", "handrail_led"],
+      "beam_angles": {"wall_step_light": "asymmetric downward", "ceiling_wash": "36 deg"},
+      "notes": "Illuminate every tread edge clearly for safety; wire two-way or motion-sensor controls at top and bottom landings."
+    },
+    "dressing_closet": {
+      "lux_range": [250, 350],
+      "kelvin": "3000K-3500K",
+      "cri_min": 95,
+      "ip_rating": "IP20",
+      "ugr_max": 19,
+      "layers": ["general_anti_glare_ceiling", "vertical_cabinet_led_strips", "full_length_mirror_light"],
+      "beam_angles": {"ceiling": "36-45 deg", "cabinet_internal": "120 deg diffused strip"},
+      "notes": "CRI >= 95 is critical so navy blue and black garments are clearly distinguishable."
+    },
+    "home_office": {
+      "lux_range": [400, 500],
+      "kelvin": "3500K-4000K",
+      "cri_min": 90,
+      "ip_rating": "IP20",
+      "ugr_max": 19,
+      "layers": ["anti_glare_linear_pendant", "desk_task_lamp", "ambient_backdrop_cove"],
+      "beam_angles": {"overhead_task": "36-45 deg UGR<19", "bookshelf_accent": "15-24 deg"},
+      "notes": "Prevent screen reflections; position desk perpendicular to windows and avoid direct spots behind the user on video calls."
+    },
+    "corporate_office": {
+      "lux_range": [400, 500],
+      "kelvin": "4000K",
+      "cri_min": 85,
+      "ip_rating": "IP20",
+      "ugr_max": 19,
+      "layers": ["suspended_up_down_linear", "meeting_room_dimmable_cove", "reception_accent"],
+      "beam_angles": {"workstations": "micro-prismatic UGR<19", "meeting_table": "36 deg"},
+      "notes": "Strict EN 12464-1 compliance: 500 lux on workplane, UGR <= 19, daylight harvesting & occupancy sensors."
+    },
+    "retail_boutique": {
+      "lux_range": [300, 750],
+      "kelvin": "3000K-3500K",
+      "cri_min": 95,
+      "ip_rating": "IP20",
+      "ugr_max": 19,
+      "layers": ["track_accent_3_to_1_contrast", "shelf_integrated_led", "ambient_base", "display_window_1500lux"],
+      "beam_angles": {"hero_merchandise": "10-15 deg", "mannequins_racks": "24 deg", "ambient": "45-60 deg"},
+      "notes": "Maintain 3:1 to 5:1 accent-to-ambient ratio to draw eyes directly to hero products; use CRI 95+ for true fabric/jewelry color."
+    },
+    "cafe_restaurant": {
+      "lux_range": [100, 250],
+      "kelvin": "2400K-2700K",
+      "cri_min": 90,
+      "ip_rating": "IP20",
+      "ugr_max": 16,
+      "layers": ["narrow_pin_spots_on_tables", "warm_bar_backlighting", "decorative_pendants", "wall_grazers"],
+      "beam_angles": {"table_pin_spot": "10-18 deg", "bar_counter": "24 deg", "wall_wash": "36 deg"},
+      "notes": "High contrast cozy drama: dim ambient (50-80 lux) with 150-250 lux warm pools directly on tables and coffee bar."
+    },
+    "clinic_exam": {
+      "lux_range": [500, 1000],
+      "kelvin": "4000K-4500K",
+      "cri_min": 95,
+      "ip_rating": "IP44",
+      "ugr_max": 19,
+      "layers": ["cleanable_sealed_led_panels", "dedicated_exam_task_light", "warm_3000k_waiting_lounge"],
+      "beam_angles": {"general_panel": "90-110 deg micro-prismatic", "exam_task": "focused articulated"},
+      "notes": "Keep waiting room calm at 3000K (200-300 lux) and treatment/exam rooms crisp at 4000K with CRI >= 95 (cyanosis observation index)."
+    },
+    "facade_exterior": {
+      "lux_range": [20, 80],
+      "kelvin": "2700K-3000K",
+      "cri_min": 80,
+      "ip_rating": "IP65-IP66",
+      "ugr_max": 22,
+      "layers": ["column_up_down_grazers", "recessed_linear_soffit_led", "arch_or_mashrabiya_backlighting"],
+      "beam_angles": {"column_grazer": "8-15 deg narrow", "stone_wall_wash": "24-36 deg asymmetric"},
+      "notes": "Highlight architectural relief & stone texture (grazing 15-20 cm from wall); avoid flat floodlighting and neighbor light spill."
+    },
+    "landscape_garden": {
+      "lux_range": [10, 50],
+      "kelvin": "2700K-3000K",
+      "cri_min": 80,
+      "ip_rating": "IP65-IP68",
+      "ugr_max": 19,
+      "layers": ["glare_shielded_path_bollards", "tree_canopy_uplight_spikes", "pool_ip68_12v_underwater", "step_lights"],
+      "beam_angles": {"palm_and_olive_trees": "15-36 deg", "pathways": "shielded 180 deg downward"},
+      "notes": "Use 12V/24V DC low-voltage landscape circuits for outdoor safety; IP68 mandatory for submerged pool/fountain fixtures."
+    }
   },
   "mounting_heights_cm": {
     "light_switches": 115,
@@ -13,6 +165,61 @@
     "kitchen_counter_sockets": 110,
     "bedside_sockets_switches": 65,
     "tv_wall_box": 110,
-    "ac_drain_and_power": 230
+    "ac_drain_and_power": 230,
+    "wall_sconces_living_corridor": 175,
+    "wall_sconces_beside_mirror": 165,
+    "dining_chandelier_bottom_from_ffl": 155,
+    "living_chandelier_clear_headroom_min": 215,
+    "step_or_foot_lights": 30,
+    "kitchen_fridge_dishwasher_under_counter_socket": 50,
+    "kitchen_range_hood_socket": 210,
+    "kitchen_electric_oven_socket": 45,
+    "washing_machine_waterproof_socket": 110,
+    "water_heater_power_switch_outside_bath": 115,
+    "bathroom_shaver_socket_away_from_water": 115,
+    "thermostat_and_intercom_screen": 145,
+    "distribution_board_db_panel_center": 160,
+    "smoke_detector_ceiling_min_from_wall": 50,
+    "exterior_facade_wall_light": 200,
+    "curtain_motor_power_point_in_box": 270
+  },
+  "gypsum_cove_geometry_cm": {
+    "cove_recess_depth_min": 12,
+    "cove_recess_depth_ideal": 15,
+    "cove_drop_height_min": 12,
+    "cove_drop_height_ideal": 15,
+    "upstand_lip_height_to_hide_led_dots": 5,
+    "ceiling_gap_above_upstand_lip_min": 8,
+    "perimeter_shadow_gap_width": 2,
+    "perimeter_shadow_gap_depth": 2,
+    "led_profile_requirement": "Mount COB LED strip (or >=120 LED/m) inside 45-degree or flat aluminum extrusion with milky opal diffuser; never stick bare LED tape directly on gypsum.",
+    "driver_access_rule": "Place 24V DC LED drivers inside accessible ceiling trap/curtain box/DB recess within 5-8m of strip to prevent voltage drop."
+  },
+  "electrical_circuits_residential": {
+    "voltage_frequency_egypt": "220-230V AC / 50Hz (Single-phase residential, 3-phase 380V for villas > 15 kW)",
+    "circuits": [
+      {"circuit": "General & Accent Lighting", "breaker_mcb_amp": 10, "cable_copper_mm2": 1.5, "max_load_note": "Max 10-12 lighting points or 1200W per circuit; add 1.5mm2 earth."},
+      {"circuit": "General Room Sockets", "breaker_mcb_amp": 16, "cable_copper_mm2": 2.5, "max_load_note": "Use 2.5-3mm2 Elsewedy copper; max 6-8 sockets per radial circuit; 30mA RCCB protection."},
+      {"circuit": "Kitchen Countertop Sockets", "breaker_mcb_amp": 16, "cable_copper_mm2": 3.0, "max_load_note": "Dedicated kitchen socket ring/radial separate from rooms; IP44/splash-protected near sink."},
+      {"circuit": "Heavy Kitchen Appliances (Dishwasher / Oven / Microwave)", "breaker_mcb_amp": 20, "cable_copper_mm2": 4.0, "max_load_note": "Dedicated radial circuit per heavy appliance with accessible isolator switch."},
+      {"circuit": "Electric Water Heater (Tank 50-80L)", "breaker_mcb_amp": 20, "cable_copper_mm2": 4.0, "max_load_note": "Dedicated 20A double-pole switch outside bathroom + 30mA RCCB."},
+      {"circuit": "Split AC 1.5 - 2.25 HP", "breaker_mcb_amp": 20, "cable_copper_mm2": 4.0, "max_load_note": "Dedicated circuit + 20A-25A isolator switch beside indoor unit."},
+      {"circuit": "Split / Concealed AC 3.0 - 5.0 HP", "breaker_mcb_amp": 32, "cable_copper_mm2": 6.0, "max_load_note": "Dedicated 25A-32A circuit (6mm2 copper); verify 3-phase requirement for 5HP+."},
+      {"circuit": "Instantaneous Electric Heater / Induction Hob (7-11 kW)", "breaker_mcb_amp": 40, "cable_copper_mm2": 10.0, "max_load_note": "Requires 32A-40A dedicated breaker (6-10mm2) or 3-phase connection."},
+      {"circuit": "Main Apartment Incomer Feeder", "breaker_mcb_amp": 63, "cable_copper_mm2": 16.0, "max_load_note": "Typical 10-16mm2 copper feeder from meter + 63A main MCB + 30mA RCCB/ELCB + surge protection (SPD)."}
+    ],
+    "earthing_requirement": "Mandatory green/yellow copper earth conductor throughout all sockets, wet appliances, and metal luminaires (earth resistance <= 5 Ohm)."
+  },
+  "ip_rating_zones_bathroom": {
+    "zone_0_inside_tub_or_shower_basin": "IP67/IP68 minimum, max 12V SELV with transformer outside Zone 0-2.",
+    "zone_1_above_tub_or_shower_up_to_225cm": "IP65 minimum (water jets protected).",
+    "zone_2_within_60cm_of_tub_shower_or_basin": "IP44 minimum (splash protected).",
+    "outside_zones_gt_60cm_from_wet_source": "IP20 allowed (IP44 recommended in humid unventilated Egyptian bathrooms)."
+  },
+  "beam_angle_guide": {
+    "narrow_spot_10_to_15_deg": "Sculptures, hero retail items, high-ceiling accenting, tall exterior columns.",
+    "medium_spot_24_to_36_deg": "Coffee tables, dining tables, artwork framing, general architectural downlights.",
+    "flood_45_to_60_deg": "Kitchens, utility spaces, low-ceiling rooms needing even ambient wash.",
+    "wall_grazing_asymmetric": "Place 15-25 cm from fluted wood, travertine, or Hashemi stone to reveal deep surface texture."
   }
 }

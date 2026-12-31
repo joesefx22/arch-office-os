@@ -1,13 +1,89 @@
 {
-  "version": "1.0",
+  "version": "2.0",
   "rule_60_30_10": "60% dominant neutral, 30% secondary texture/wood, 10% accent",
+  "finish_sheen_guide": {
+    "dead_matte_2_5_pct": "Ceilings, Wabi-Sabi/Minimalist low-traffic walls (hides plaster imperfections).",
+    "washable_silk_matte_5_10_pct": "Living rooms, bedrooms, corridors (Jotun Fenomastic Wonderwall / My Home Rich Matt).",
+    "eggshell_satin_15_25_pct": "Kitchens, bathrooms, kids rooms (moisture & scrub resistant).",
+    "semi_gloss_35_50_pct": "Wooden doors, skirting boards, trims (polyurethane / enamel)."
+  },
   "local_popular_palettes": [
-    {"brand": "Jotun", "name": "Classic White", "code": "9918", "hex": "#F4F4F0", "undertone": "clean_neutral", "best_kelvin": "3000K-4000K"},
-    {"brand": "Jotun", "name": "Cotton Ball", "code": "1622", "hex": "#F1ECE1", "undertone": "warm_creamy", "best_kelvin": "2700K-3000K"},
-    {"brand": "Jotun", "name": "Vanilla Latte", "code": "1519", "hex": "#DFD4C3", "undertone": "warm_beige", "best_kelvin": "2700K-3000K"},
-    {"brand": "Jotun", "name": "Soothing Beige", "code": "12075", "hex": "#C8B8A2", "undertone": "warm_greige", "best_kelvin": "3000K"},
-    {"brand": "Jotun", "name": "Washed Linen", "code": "10679", "hex": "#C5BEB2", "undertone": "greige", "best_kelvin": "3000K"},
-    {"brand": "Jotun", "name": "Morning Fog", "code": "9918/1973", "hex": "#D2D4D2", "undertone": "cool_grey", "best_kelvin": "3500K-4000K"},
-    {"brand": "GLC", "name": "Warm Alabaster Reference", "code": "Match-RAL-9010", "hex": "#F3EFE7", "undertone": "warm_white", "best_kelvin": "3000K"}
-  ]
+    {"brand": "Jotun", "name": "Classic White", "code": "9918", "hex": "#F4F4F0", "undertone": "clean_neutral", "family": "neutral", "best_kelvin": "3000K-4000K", "lrv": 90, "recommended_use": "Ceilings, trims, modern gallery walls"},
+    {"brand": "Jotun", "name": "Cotton Ball", "code": "1622", "hex": "#F1ECE1", "undertone": "warm_creamy", "family": "warm", "best_kelvin": "2700K-3000K", "lrv": 85, "recommended_use": "Warm Minimalist & Neoclassical main walls"},
+    {"brand": "Jotun", "name": "Vanilla Latte", "code": "1519", "hex": "#DFD4C3", "undertone": "warm_beige", "family": "warm", "best_kelvin": "2700K-3000K", "lrv": 68, "recommended_use": "Living rooms, master bedrooms, cozy receptions"},
+    {"brand": "Jotun", "name": "Soothing Beige", "code": "12075", "hex": "#C8B8A2", "undertone": "warm_greige", "family": "warm", "best_kelvin": "3000K", "lrv": 51, "recommended_use": "Quiet Luxury walls, Japandi backdrops"},
+    {"brand": "Jotun", "name": "Washed Linen", "code": "10679", "hex": "#C5BEB2", "undertone": "soft_greige", "family": "neutral", "best_kelvin": "3000K", "lrv": 54, "recommended_use": "Open-plan receptions, contemporary offices"},
+    {"brand": "Jotun", "name": "Egg White", "code": "1001", "hex": "#F2EFE6", "undertone": "soft_yellow_white", "family": "warm", "best_kelvin": "2700K-3000K", "lrv": 87, "recommended_use": "Classic ceilings, traditional mouldings"},
+    {"brand": "Jotun", "name": "Cotton", "code": "1453", "hex": "#EFECE2", "undertone": "warm_off_white", "family": "warm", "best_kelvin": "3000K", "lrv": 84, "recommended_use": "Whole-house warm white base paired with oak"},
+    {"brand": "Jotun", "name": "Jazz White", "code": "7236", "hex": "#F1F2EE", "undertone": "crisp_cool_white", "family": "cool", "best_kelvin": "3500K-4000K", "lrv": 89, "recommended_use": "Minimalist kitchens, clinics, north-facing modern rooms"},
+    {"brand": "Jotun", "name": "Timeless", "code": "1024", "hex": "#E3DFD3", "undertone": "subtle_greige_white", "family": "neutral", "best_kelvin": "3000K", "lrv": 74, "recommended_use": "Versatile Egyptian apartment base (never turns cold)"},
+    {"brand": "Jotun", "name": "Mist", "code": "1376", "hex": "#DDD9CE", "undertone": "light_neutral_greige", "family": "neutral", "best_kelvin": "3000K-3500K", "lrv": 70, "recommended_use": "Bright living rooms, Scandinavian & New Classic"},
+    {"brand": "Jotun", "name": "Space", "code": "10678", "hex": "#D6CEBF", "undertone": "silky_warm_beige", "family": "warm", "best_kelvin": "3000K", "lrv": 63, "recommended_use": "Warm Minimalism, pairs seamlessly with Travertine"},
+    {"brand": "Jotun", "name": "Sand", "code": "1140", "hex": "#C4B5A0", "undertone": "golden_sand_beige", "family": "warm", "best_kelvin": "2700K-3000K", "lrv": 49, "recommended_use": "Mediterranean, Sahel villas, warm reception halls"},
+    {"brand": "Jotun", "name": "Modern Beige", "code": "12076", "hex": "#B5A490", "undertone": "muted_taupe_beige", "family": "earthy", "best_kelvin": "2700K-3000K", "lrv": 39, "recommended_use": "Feature walls, moody bedrooms, boutique lounges"},
+    {"brand": "Jotun", "name": "Cashew", "code": "1931", "hex": "#CEBFA9", "undertone": "creamy_almond", "family": "warm", "best_kelvin": "2700K-3000K", "lrv": 54, "recommended_use": "Dining rooms, paired with walnut & brushed brass"},
+    {"brand": "Jotun", "name": "Impression", "code": "12125", "hex": "#B09E88", "undertone": "earthy_taupe", "family": "earthy", "best_kelvin": "2700K-3000K", "lrv": 36, "recommended_use": "Organic Modern & Wabi-Sabi tonal schemes"},
+    {"brand": "Jotun", "name": "Sense", "code": "1875", "hex": "#D5C9BA", "undertone": "warm_putty", "family": "warm", "best_kelvin": "3000K", "lrv": 61, "recommended_use": "Bedrooms, dressing rooms, calm clinics"},
+    {"brand": "Jotun", "name": "Macchiato", "code": "1359", "hex": "#BDAA98", "undertone": "reddish_warm_beige", "family": "earthy", "best_kelvin": "2700K-3000K", "lrv": 43, "recommended_use": "Cozy lounges, cafes, hotel corridors"},
+    {"brand": "Jotun", "name": "Comfort Grey", "code": "12078", "hex": "#ABA59B", "undertone": "warm_stone_grey", "family": "neutral", "best_kelvin": "3000K-3500K", "lrv": 39, "recommended_use": "Contemporary TV walls, paneling, modern offices"},
+    {"brand": "Jotun", "name": "Morning Fog", "code": "9915", "hex": "#CBD0D0", "undertone": "cool_silver_grey", "family": "cool", "best_kelvin": "3500K-4000K", "lrv": 63, "recommended_use": "Modern minimalist offices, industrial lofts"},
+    {"brand": "Jotun", "name": "Humble Yellow", "code": "10342", "hex": "#DFD0B4", "undertone": "muted_ochre_sand", "family": "warm", "best_kelvin": "2700K-3000K", "lrv": 64, "recommended_use": "Sunlit kitchens, Moroccan/Boho accents"},
+    {"brand": "Jotun", "name": "Devine", "code": "12083", "hex": "#CFA794", "undertone": "soft_peach_terracotta", "family": "earthy", "best_kelvin": "2700K-3000K", "lrv": 45, "recommended_use": "Boho Chic, boutique hospitality, kids bedrooms"},
+    {"brand": "Jotun", "name": "Organic Red", "code": "20120", "hex": "#9A6053", "undertone": "earthy_terracotta", "family": "earthy", "best_kelvin": "2700K", "lrv": 17, "recommended_use": "Dining accent wall, specialty cafe, Mediterranean"},
+    {"brand": "Jotun", "name": "Pale Linden", "code": "8281", "hex": "#C8CCB8", "undertone": "soft_sage_green", "family": "earthy", "best_kelvin": "3000K-3500K", "lrv": 59, "recommended_use": "Biophilic spaces, bedrooms, calm dental/medical clinics"},
+    {"brand": "Jotun", "name": "Pale Green", "code": "8478", "hex": "#B9BDAA", "undertone": "muted_olive_sage", "family": "earthy", "best_kelvin": "3000K", "lrv": 50, "recommended_use": "Japandi cabinetry, kitchen cabinets, living accents"},
+    {"brand": "Jotun", "name": "Laurel", "code": "8302", "hex": "#9BA08B", "undertone": "botanical_olive", "family": "earthy", "best_kelvin": "2700K-3000K", "lrv": 34, "recommended_use": "Home offices, library joinery, biophilic feature walls"},
+    {"brand": "Jotun", "name": "Coastal Blue", "code": "5504", "hex": "#97ACB5", "undertone": "muted_sea_blue", "family": "cool", "best_kelvin": "3000K-3500K", "lrv": 41, "recommended_use": "North Coast Sahel villas, coastal bedrooms, bathrooms"},
+    {"brand": "Jotun", "name": "St. Pauls Blue", "code": "5030", "hex": "#5A6E78", "undertone": "deep_slate_blue", "family": "accent", "best_kelvin": "3000K", "lrv": 15, "recommended_use": "Executive study, kitchen island base, masculine bedroom"},
+    {"brand": "Jotun", "name": "Deco Blue", "code": "4477", "hex": "#2B3A4A", "undertone": "deep_navy_indigo", "family": "accent", "best_kelvin": "2700K-3000K", "lrv": 5, "recommended_use": "Art Deco & Neoclassical wall panelling with brass"},
+    {"brand": "Jotun", "name": "Demure / Blackened Charcoal", "code": "9938", "hex": "#434546", "undertone": "neutral_charcoal", "family": "accent", "best_kelvin": "3000K", "lrv": 6, "recommended_use": "Industrial accent walls, window frames, modern millwork"},
+    {"brand": "Jotun", "name": "Jotashield Sandstone Exterior", "code": "11173", "hex": "#D9CEBD", "undertone": "warm_limestone", "family": "warm", "best_kelvin": "3000K", "lrv": 62, "recommended_use": "Egyptian villa facades (low dust visibility)"},
+    {"brand": "GLC", "name": "Warm Alabaster Reference", "code": "Match-RAL-9010", "hex": "#F3EFE7", "undertone": "warm_white", "family": "neutral", "best_kelvin": "3000K", "lrv": 87, "recommended_use": "Economy/mid-range residential walls & ceilings"},
+    {"brand": "GLC", "name": "Pearl Off-White (3030 Base)", "code": "GLC-0505", "hex": "#EDE8DF", "undertone": "creamy_ivory", "family": "warm", "best_kelvin": "2700K-3000K", "lrv": 82, "recommended_use": "Bright living rooms, bedrooms, corridors"},
+    {"brand": "GLC", "name": "Sahara Sand", "code": "GLC-1015", "hex": "#D8CBB8", "undertone": "warm_desert_beige", "family": "warm", "best_kelvin": "3000K", "lrv": 61, "recommended_use": "Receptions, exterior compound facades"},
+    {"brand": "GLC", "name": "Cairo Greige", "code": "GLC-1020", "hex": "#C2B9AC", "undertone": "balanced_greige", "family": "neutral", "best_kelvin": "3000K", "lrv": 49, "recommended_use": "Contemporary Egyptian apartments, modern offices"},
+    {"brand": "GLC", "name": "Warm Taupe", "code": "GLC-2012", "hex": "#A99C8E", "undertone": "earthy_mushroom", "family": "earthy", "best_kelvin": "2700K-3000K", "lrv": 35, "recommended_use": "Bedroom headboard wall, cozy dining zones"},
+    {"brand": "GLC", "name": "Silver Mist", "code": "GLC-4018", "hex": "#CFD3D4", "undertone": "cool_light_grey", "family": "cool", "best_kelvin": "3500K-4000K", "lrv": 64, "recommended_use": "Clinics, corporate workspaces, modern kitchens"},
+    {"brand": "GLC", "name": "Olive Sage", "code": "GLC-6022", "hex": "#8E9680", "undertone": "natural_olive", "family": "earthy", "best_kelvin": "3000K", "lrv": 29, "recommended_use": "Botanical accents, kitchen cabinets, cafes"},
+    {"brand": "GLC", "name": "Charcoal Slate", "code": "GLC-8010", "hex": "#3A3E42", "undertone": "deep_slate", "family": "accent", "best_kelvin": "3000K", "lrv": 5, "recommended_use": "Exterior facade architectural trims, TV backdrops"},
+    {"brand": "Sipes", "name": "Silk Ivory", "code": "SP-101", "hex": "#F4EFE6", "undertone": "warm_ivory", "family": "warm", "best_kelvin": "3000K", "lrv": 88, "recommended_use": "Residential ceilings & warm neutral interiors"},
+    {"brand": "Sipes", "name": "Desert Linen", "code": "SP-204", "hex": "#DDD3C2", "undertone": "soft_sand", "family": "warm", "best_kelvin": "2700K-3000K", "lrv": 66, "recommended_use": "Open-plan receptions, Mediterranean villas"},
+    {"brand": "Sipes", "name": "Pebble Greige", "code": "SP-218", "hex": "#BEB6AA", "undertone": "warm_stone", "family": "neutral", "best_kelvin": "3000K", "lrv": 47, "recommended_use": "Modern apartments, high-traffic hallways"},
+    {"brand": "Sipes", "name": "Dove Grey", "code": "SP-309", "hex": "#C8CBCC", "undertone": "cool_grey", "family": "cool", "best_kelvin": "3500K-4000K", "lrv": 60, "recommended_use": "Commercial offices, modern industrial interiors"},
+    {"brand": "Sipes", "name": "Terracotta Clay", "code": "SP-412", "hex": "#A86752", "undertone": "baked_earth", "family": "earthy", "best_kelvin": "2700K", "lrv": 20, "recommended_use": "Boho, Nubian vernacular, hospitality accent walls"},
+    {"brand": "Sipes", "name": "Deep Emerald", "code": "SP-520", "hex": "#274942", "undertone": "jewel_green", "family": "accent", "best_kelvin": "2700K-3000K", "lrv": 6, "recommended_use": "Art Deco lounges, luxury retail, brass-paired walls"},
+    {"brand": "RAL Classic", "name": "Pure White", "code": "RAL 9010", "hex": "#F1EFEA", "undertone": "soft_architectural_white", "family": "neutral", "best_kelvin": "3000K-4000K", "lrv": 85, "recommended_use": "Interior woodwork, aluminum windows, ceilings"},
+    {"brand": "RAL Classic", "name": "Traffic White", "code": "RAL 9016", "hex": "#F3F5F4", "undertone": "bright_cool_white", "family": "cool", "best_kelvin": "4000K", "lrv": 90, "recommended_use": "Medical clinics, clean minimalist steel & aluminum"},
+    {"brand": "RAL Classic", "name": "Cream White", "code": "RAL 9001", "hex": "#ECE6D6", "undertone": "creamy_warm", "family": "warm", "best_kelvin": "2700K-3000K", "lrv": 79, "recommended_use": "Classic doors, wooden shutters, Sahel exterior frames"},
+    {"brand": "RAL Classic", "name": "Oyster White", "code": "RAL 1013", "hex": "#E3DAC9", "undertone": "warm_limestone", "family": "warm", "best_kelvin": "3000K", "lrv": 70, "recommended_use": "Neoclassical exteriors, aluminum frames on beige stone"},
+    {"brand": "RAL Classic", "name": "Grey Beige", "code": "RAL 1019", "hex": "#A4957D", "undertone": "warm_bronze_taupe", "family": "earthy", "best_kelvin": "3000K", "lrv": 32, "recommended_use": "Architectural louvers, villa metal gates, window frames"},
+    {"brand": "RAL Classic", "name": "Light Grey", "code": "RAL 7035", "hex": "#C5C7C4", "undertone": "neutral_industrial_grey", "family": "cool", "best_kelvin": "4000K", "lrv": 58, "recommended_use": "Electrical panels, lab/industrial spaces, steel doors"},
+    {"brand": "RAL Classic", "name": "Silk Grey", "code": "RAL 7044", "hex": "#B7B3A8", "undertone": "warm_greige", "family": "neutral", "best_kelvin": "3000K", "lrv": 46, "recommended_use": "Powder-coated aluminum windows, modern exterior soffits"},
+    {"brand": "RAL Classic", "name": "Anthracite Grey", "code": "RAL 7016", "hex": "#383E42", "undertone": "cool_dark_charcoal", "family": "accent", "best_kelvin": "3000K-4000K", "lrv": 6, "recommended_use": "Modern aluminum curtain walls, pergolas, industrial frames"},
+    {"brand": "RAL Classic", "name": "Black Grey", "code": "RAL 7021", "hex": "#2E3234", "undertone": "deep_graphite", "family": "accent", "best_kelvin": "3000K", "lrv": 4, "recommended_use": "Minimalist slimline aluminum profiles, facade reveals"},
+    {"brand": "RAL Classic", "name": "Grey Brown (Architectural Bronze)", "code": "RAL 8019", "hex": "#3D3635", "undertone": "warm_espresso_bronze", "family": "accent", "best_kelvin": "2700K-3000K", "lrv": 4, "recommended_use": "Warm Minimalist & Quiet Luxury window profiles and doors"},
+    {"brand": "RAL Classic", "name": "Jet Black", "code": "RAL 9005", "hex": "#141517", "undertone": "pure_matte_black", "family": "accent", "best_kelvin": "2700K-3000K", "lrv": 2, "recommended_use": "Magnetic light tracks, steel loft partitions, hardware"}
+  ],
+  "curated_60_30_10_schemes": {
+    "warm_minimalism_egypt": {
+      "dominant_60": "Jotun 10678 Space (#D6CEBF) or 1622 Cotton Ball (#F1ECE1)",
+      "secondary_30": "White Oak Veneer + Honed Travertine + Jotun 12075 Soothing Beige (#C8B8A2)",
+      "accent_10": "RAL 8019 Architectural Bronze (#3D3635) + Brushed Brass"
+    },
+    "japandi_calm": {
+      "dominant_60": "Jotun 1024 Timeless (#E3DFD3)",
+      "secondary_30": "Natural Ash/Oak + Jotun 10679 Washed Linen (#C5BEB2)",
+      "accent_10": "Jotun 8478 Pale Green (#B9BDAA) + RAL 9005 Matte Black (#141517)"
+    },
+    "neoclassical_quiet_luxury": {
+      "dominant_60": "Jotun 1622 Cotton Ball (#F1ECE1) + 9918 Classic White Ceilings",
+      "secondary_30": "Bianco Carrara Marble + Jotun 1519 Vanilla Latte (#DFD4C3) + American Walnut",
+      "accent_10": "Jotun 4477 Deco Blue (#2B3A4A) or Brushed Brass"
+    },
+    "sahel_coastal_modern": {
+      "dominant_60": "Jotun 1453 Cotton (#EFECE2) / Limewash",
+      "secondary_30": "Jotun 1140 Sand (#C4B5A0) + Natural Rattan + Hashemi Cream Stone",
+      "accent_10": "Jotun 5504 Coastal Blue (#97ACB5) + Terracotta"
+    }
+  }
 }

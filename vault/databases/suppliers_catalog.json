@@ -1,12 +1,93 @@
 {
-  "version": "1.0",
+  "version": "2.0",
   "market": "Egypt",
+  "last_updated": "2026-Q4",
   "categories": {
-    "sanitary_ware": ["Ideal Standard", "Duravit", "Grohe", "Kludi", "Hansgrohe"],
-    "paints": ["Jotun", "GLC", "Sipes", "Pachin"],
-    "gypsum": ["Knauf", "Gyproc"],
-    "electrical_wiring": ["Elsewedy Electric", "Schneider Electric", "Legrand", "Venus"],
-    "porcelain_ceramic": ["Cleopatra", "Gemma", "Art", "Innova", "Imported Spanish/Indian"],
-    "lighting": ["Enara", "Siraj", "Three Brothers", "Philips", "Custom Magnetic Systems"]
+    "sanitary_ware": ["Cleopatra Sanitary", "Lecico", "Ideal Standard", "Duravit Egypt", "Roca", "Geberit", "Villeroy & Boch", "Laufen", "Toto"],
+    "mixers_faucets": ["Sarrara", "Ideal Standard", "Grohe", "Kludi", "Hansgrohe", "Axor", "Gessi", "Dornbracht"],
+    "porcelain_ceramic": ["Ceramic Prima", "Royal", "Art", "Cleopatra", "Gemma", "Innova", "Indian/Spanish Rectified", "Porcelanosa", "Marazzi", "Florim", "Laminam"],
+    "marble_stone": ["Sunny Menia (Local)", "Galala Extra", "Triesta", "Aswan Granite", "Marmonil", "Turkish Travertine", "Italian Calacatta/Carrara", "Silestone", "Caesarstone", "Dekton"],
+    "paints": ["Pachin", "Sipes", "GLC", "Jotun Fenomastic", "Jotun Lady Design", "Caparol", "San Marco Decorative"],
+    "gypsum": ["Local Gypsum Board", "Knauf Egypt", "Saint-Gobain Gyproc", "Knauf Acoustic/Diamant", "Armstrong Ceilings"],
+    "electrical_wiring": ["Venus", "Elsewedy Electric", "Schneider Electric", "Legrand", "ABB", "Bticino", "Jung/Gira KNX", "Lutron"],
+    "hvac": ["Unionaire", "Fresh", "Tornado", "Midea", "Carrier Egypt", "Sharp", "LG", "Gree", "Daikin VRV", "Mitsubishi Electric", "Trane"],
+    "lighting": ["Venus LED", "Enara", "Siraj", "Three Brothers", "Philips", "Ledvance/Osram", "Flos", "iGuzzini", "Delta Light", "ERCO"],
+    "aluminum_glazing": ["PS Small/Large", "Jumbo 100", "Tango", "Sonar", "Al-Sherif", "Alumil", "Schuco", "Reynaers", "Saint-Gobain Glass", "Sphinx Glass"],
+    "wood_kitchen_hardware": ["Local Goodwood Counter/MDF", "Egger", "Kronospan", "Starwood", "Hettich", "Grass", "Blum", "Kessebohmer", "Hafele", "Fenix NTM"],
+    "waterproofing_chemicals": ["Insutex", "Modern Bitumode", "CMB (Chemicals for Modern Building)", "Sika Egypt", "BASF MasterBuilders", "Mapei", "Fosroc", "Weber"]
+  },
+  "catalog_by_tier": {
+    "sanitary_ware": {
+      "economy": ["Cleopatra Sanitary", "Lecico", "Ideal Standard (Entry Series)"],
+      "mid_range": ["Ideal Standard (Connect/Tesi)", "Duravit Egypt (D-Code/Starck 3)", "Roca", "Grohe Rapid SL Cisterns"],
+      "luxury": ["Geberit Sigma Concealed Systems", "Villeroy & Boch", "Laufen", "Toto Neorest", "Catalano"],
+      "notes": "Always specify Geberit or Grohe concealed tank frames even on mid-range projects so in-wall maintenance is guaranteed for 20+ years."
+    },
+    "mixers_faucets": {
+      "economy": ["Sarrara", "El-Tayeb", "Ideal Standard Economy"],
+      "mid_range": ["Grohe (Eurosmart/Essence)", "Kludi", "Ideal Standard (Cerafine/Ceraline)"],
+      "luxury": ["Hansgrohe (Metropol/Talis)", "Axor", "Gessi", "Dornbracht", "Fantini"],
+      "notes": "Concealed shower mixer rough-in boxes (e.g., Grohe Rapido SmartBox / Hansgrohe iBox) must be procured at plumbing rough-in stage."
+    },
+    "porcelain_ceramic": {
+      "economy": ["Ceramic Prima", "Royal Ceramic", "Art", "Cleopatra Ceramic (30x60/40x40)"],
+      "mid_range": ["Cleopatra Porcelain (60x60/60x120)", "Gemma Porcelain", "Innova", "Selected Indian/Spanish Rectified 60x120 & 120x120"],
+      "luxury": ["Porcelanosa (Spain)", "Marazzi (Italy)", "Florim", "Atlas Concorde", "Laminam / Neolith Mega Slabs"],
+      "notes": "Verify Grade-1 (First Choice / فرز أول) and identical caliber/tone batch numbers on every carton before site acceptance."
+    },
+    "marble_stone": {
+      "economy": ["Shaq El-Thoaban Local Cut (Sunny Menia)", "Sinai Pearl Limestone", "Local Egyptian Granite (Ghandola/Halayeb)"],
+      "mid_range": ["Galala Extra (Grade A)", "Triesta", "Black Aswan Granite", "Turkish Travertine", "Local Engineered Quartz"],
+      "luxury": ["Marmonil Export Grade", "Italian Calacatta / Carrara / Statuario", "Silestone", "Caesarstone", "Cosentino Dekton"],
+      "notes": "Always inspect and tag actual numbered slabs in the yard before cutting, especially for bookmatched TV/island slabs."
+    },
+    "paints": {
+      "economy": ["Pachin", "Sipes Economy", "GLC 3030 / Daytone"],
+      "mid_range": ["GLC Super Daytone", "Sipes Washable", "Jotun Fenomastic My Home Rich Matt / Wonderwall"],
+      "luxury": ["Jotun Lady Design / Majestic", "Jotashield Exterior", "Caparol", "San Marco (Limewash / Microcement)", "Benjamin Moore Importers"],
+      "notes": "Never skip alkali-resistant sealer (primer) and 2 coats of acrylic putty before topcoats."
+    },
+    "gypsum": {
+      "economy": ["Local Egyptian Gypsum Board", "Standard 0.5mm Galvanized Framing"],
+      "mid_range": ["Knauf Egypt (White/Green MR/Red FR 12.5mm)", "Saint-Gobain Gyproc", "0.6mm Galvanized C/U Profiles"],
+      "luxury": ["Knauf Diamant (Impact/Acoustic)", "Knauf Cleaneo Acoustic", "Gyproc Habito", "Armstrong Mineral/Metal Ceilings"],
+      "notes": "Insist on 0.6mm galvanized steel thickness and 40-60cm spacing to eliminate sagging and joint cracking."
+    },
+    "electrical_smart_home": {
+      "economy": ["Venus (Switches/Breakers)", "El-Saba", "Local Certified Copper Cable"],
+      "mid_range": ["Elsewedy Electric Certified Copper Cables", "Schneider Electric (Easy9 / Miluz / Unica)", "Legrand", "ABB"],
+      "luxury": ["Schneider Acti9 / Merten / Odace", "Legrand Arteor / Bticino Living Now", "Jung / Gira KNX", "Lutron HomeWorks", "Control4", "Somfy Motors"],
+      "notes": "Never compromise cable purity: always verify Elsewedy Electric barcode/seal on site."
+    },
+    "hvac": {
+      "economy": ["Unionaire", "Fresh", "Tornado", "Midea"],
+      "mid_range": ["Carrier Egypt (Optimax / Concealed DX)", "Sharp Inverter", "LG Dual Inverter", "Gree"],
+      "luxury": ["Daikin VRV", "Mitsubishi Electric VRF", "Trane", "York", "Carrier VRF"],
+      "notes": "Pre-piping copper thickness must be >= 0.8mm South African/Mueller copper wrapped in Armaflex closed-cell insulation."
+    },
+    "lighting": {
+      "economy": ["Venus LED", "Elsewedy Lighting", "Local Aluminum Profiles + SMD Strips"],
+      "mid_range": ["Enara", "Siraj", "Three Brothers", "Philips / Signify", "Osram / Ledvance", "Eglo"],
+      "luxury": ["Flos", "iGuzzini", "Delta Light", "Modular Lighting", "ERCO", "Artemide", "Prolicht"],
+      "notes": "Specify CRI >= 90, 3-5 year driver warranty (Philips/Tridonic/MeanWell drivers), and deep-recessed anti-glare optics."
+    },
+    "aluminum_glazing": {
+      "economy": ["PS Small Local Profile", "PS Large Local Profile", "Local Standard Single/Double Glazing"],
+      "mid_range": ["Jumbo 100", "Tango", "Sonar", "Al-Sherif Thermal Series + Saint-Gobain / Sphinx Low-E Double Glass"],
+      "luxury": ["Alumil (M11500 / Supreme S700)", "Schuco (Germany)", "Reynaers (Belgium)", "Technal + Guardian SunGuard / Cool-Lite"],
+      "notes": "Use EPDM gaskets (never cheap PVC that shrinks in Egyptian heat) and Qualicoat Class 2 coating for coastal Sahel projects."
+    },
+    "wood_kitchen_hardware": {
+      "economy": ["Local Goodwood Blockboard / Standard MDF", "Economy Soft-Close Hinges & Drawer Slides"],
+      "mid_range": ["Green HMR MDF", "Egger / Kronospan / Starwood HPL & Poly-Lac", "Hettich", "Grass", "Salice", "Solid Romanian Beech"],
+      "luxury": ["Blum (Legrabox / Aventos / Tip-On)", "Kessebohmer Pull-Outs", "Hafele", "Cleaf / Fenix NTM Italy", "Solid American Walnut & White Oak"],
+      "notes": "In Egypt's climate, use blockboard (counter) or marine plywood for kitchen carcasses and Blum/Hettich hardware for heavy pot drawers."
+    },
+    "waterproofing_chemicals": {
+      "economy": ["Local 3-4mm Bitumen Membrane Roll", "Insutex", "Economy Cementitious Slurry"],
+      "mid_range": ["CMB (Chemicals for Modern Building)", "Bitumode 4mm SBS/APP", "SikaTop Seal 107", "SikaLatex / SikaCeram C2TE"],
+      "luxury": ["Sika Sarnafil / Sikalastic Polyurethane", "Mapei Mapelastic & Keraflex Maxi S1", "Fosroc Brushbond", "Weber Saint-Gobain"],
+      "notes": "Always specify C2TE S1 flexible adhesive for large-format 60x120 / 120x120 porcelain slabs and natural marble."
+    }
   }
 }

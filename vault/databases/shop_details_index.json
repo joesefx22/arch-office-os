@@ -1,10 +1,281 @@
 {
-  "version": "1.0",
+  "version": "2.0",
+  "notes": "Standard architectural, interior, joinery, MEP, and exterior shop detail index for Phase 5 working drawings. Each entry defines exact build-up layers, key dimensions, CAD layers, and QA site checkpoints.",
   "details": [
-    {"id": "DET-WP-01", "category": "Waterproofing", "name": "Bathroom Bitumen/Cementitious Waterproofing + Slope to Floor Drain", "file": "vault/shop_details/pending_dwg"},
-    {"id": "DET-GYP-01", "category": "Ceiling", "name": "Gypsum Board Hidden Cove Lighting (Shadow Gap 2cm)", "file": "vault/shop_details/pending_dwg"},
-    {"id": "DET-FLR-01", "category": "Flooring", "name": "Porcelain to Wood Parquet Flush Transition Profile", "file": "vault/shop_details/pending_dwg"},
-    {"id": "DET-STR-01", "category": "Stairs", "name": "Marble Stair Tread & Riser with Anti-Slip Groove + LED Strip", "file": "vault/shop_details/pending_dwg"},
-    {"id": "DET-WIN-01", "category": "Aluminum", "name": "Thermal Break Double-Glazed Aluminum Window Sill Section", "file": "vault/shop_details/pending_dwg"}
+    {
+      "id": "DET-WP-01",
+      "category": "Waterproofing",
+      "name": "Bathroom Bitumen/Cementitious Waterproofing + Slope to Floor Drain",
+      "scale": "1:5",
+      "layers_cad": ["A-WALL", "A-FLR", "A-PLMB", "A-DIMS", "A-ANNO"],
+      "key_dimensions_cm": {"slab_drop": 12, "wall_upturn": 30, "shower_wall_upturn": 180, "floor_slope_pct": 2.0, "threshold_step": 1.5},
+      "materials_spec": "Fillet mortar cove at wall-floor junction + 2 coats SikaTop Seal 107 / CMB cementitious (or 4mm SBS bitumen) + protective screed 3cm + C2TE adhesive + porcelain.",
+      "qa_checkpoints": ["48-hour standing water flood test signed off before screed", "Pipe sleeves collared and sealed", "Upturn continuous behind marble threshold"],
+      "file": "vault/shop_details/pending_dwg"
+    },
+    {
+      "id": "DET-WP-02",
+      "category": "Waterproofing",
+      "name": "Flat Roof Inverted Thermal & Moisture Insulation Sandwich (Egypt Climate)",
+      "scale": "1:10",
+      "layers_cad": ["A-WALL", "A-FLR", "A-PLMB", "A-DIMS", "A-ANNO"],
+      "key_dimensions_cm": {"foam_concrete_min": 5, "xps_insulation": 5, "parapet_upturn": 30, "tile_expansion_joint_spacing_m": 4},
+      "materials_spec": "Sloped foam concrete (1% to roof gullies) + primer + 4mm Bitumode APP/SBS torch-on membrane + 5cm XPS 35kg/m3 + 200g geotextile + sand + exterior tiles.",
+      "qa_checkpoints": ["48-hour flood test before XPS", "Aluminum flashing cap on parapet upturn", "Silicone/PU expansion joints around perimeter"],
+      "file": "vault/shop_details/pending_dwg"
+    },
+    {
+      "id": "DET-WP-03",
+      "category": "Waterproofing",
+      "name": "Balcony / Terrace Threshold Waterproofing & Rainwater Drip Detail",
+      "scale": "1:5",
+      "layers_cad": ["A-WALL", "A-FLR", "A-WIND", "A-DIMS"],
+      "key_dimensions_cm": {"exterior_drop_from_interior_ffl": 2.0, "balcony_slope_pct": 1.5, "drip_groove_width": 1.0},
+      "materials_spec": "Waterproofing membrane turned up behind aluminum sill sub-frame + EPDM sill tape + sloped marble coping with underside drip groove.",
+      "qa_checkpoints": ["Positive outward slope away from sliding door track", "Zero standing water at track weep holes"],
+      "file": "vault/shop_details/pending_dwg"
+    },
+    {
+      "id": "DET-GYP-01",
+      "category": "Ceiling",
+      "name": "Gypsum Board Hidden Cove Lighting (Shadow Gap 2cm)",
+      "scale": "1:5",
+      "layers_cad": ["A-CEIL", "A-ELEC", "A-WALL", "A-DIMS", "A-ANNO"],
+      "key_dimensions_cm": {"cove_depth": 15, "cove_drop": 15, "upstand_lip": 5, "shadow_gap": 2},
+      "materials_spec": "Knauf 12.5mm gypsum on 0.6mm galvanized C/U framing + aluminum shadow-gap L-bead + anodized LED aluminum profile with milky opal diffuser + 24V COB LED strip.",
+      "qa_checkpoints": ["No direct sightline to LED diodes from standing eye level", "24V drivers placed in accessible maintenance recess"],
+      "file": "vault/shop_details/pending_dwg"
+    },
+    {
+      "id": "DET-GYP-02",
+      "category": "Ceiling",
+      "name": "Trimless Recessed Magnetic Track & Linear LED Ceiling Channel",
+      "scale": "1:5",
+      "layers_cad": ["A-CEIL", "A-ELEC", "A-DIMS"],
+      "key_dimensions_cm": {"plenum_depth_min": 10, "track_recess_depth": 5.5, "slot_aperture": 2.6},
+      "materials_spec": "Dedicated parallel galvanized C-channels flanking track wings + plaster-in trimless aluminum magnetic track + fiberglass mesh tape + Q4 skim coat.",
+      "qa_checkpoints": ["Track aligned laser-straight with walls/joinery before putty", "Independent steel support hangers (never hang from gypsum skin)"],
+      "file": "vault/shop_details/pending_dwg"
+    },
+    {
+      "id": "DET-GYP-03",
+      "category": "Ceiling",
+      "name": "Concealed AC FCU Plenum, Linear Bar Diffuser & Flush Access Hatch",
+      "scale": "1:10",
+      "layers_cad": ["A-CEIL", "A-ELEC", "A-DIMS", "A-ANNO"],
+      "key_dimensions_cm": {"ceiling_drop_ideal": 45, "access_hatch": 60, "curtain_clearance": 25},
+      "materials_spec": "Insulated sheet-metal plenum box (internally lined matte black) + frameless linear slot diffuser + push-latch gypsum-infill 60x60 access panel directly under FCU filter/drain pan.",
+      "qa_checkpoints": ["Condensate drain tested with water before closing ceiling", "Vibration isolators installed on threaded rods"],
+      "file": "vault/shop_details/pending_dwg"
+    },
+    {
+      "id": "DET-GYP-04",
+      "category": "Ceiling",
+      "name": "Double Motorized Curtain Box with Integrated Glare-Free LED Wash",
+      "scale": "1:5",
+      "layers_cad": ["A-CEIL", "A-WIND", "A-ELEC", "A-DIMS"],
+      "key_dimensions_cm": {"box_width_double": 25, "box_depth": 20, "led_offset_from_lip": 5},
+      "materials_spec": "18mm plywood/MDF backing strip screwed to slab soffit for curtain track anchorage + 12.5mm gypsum fascia + recessed aluminum LED profile washing sheer fabric + 220V motor socket.",
+      "qa_checkpoints": ["Clearance verified above inward-opening window sash", "Continuous solid wood blocking for heavy blackout tracks"],
+      "file": "vault/shop_details/pending_dwg"
+    },
+    {
+      "id": "DET-FLR-01",
+      "category": "Flooring",
+      "name": "Porcelain to Wood Parquet Flush Transition Profile",
+      "scale": "1:2",
+      "layers_cad": ["A-FLR", "A-DIMS", "A-ANNO"],
+      "key_dimensions_cm": {"t_profile_width": 0.8, "expansion_gap": 0.8, "screed_level_offset": 0.5},
+      "materials_spec": "Laser-leveled subfloor stepped to match finished top elevation of porcelain (10mm+adhesive) and engineered parquet/HDF (12mm+underlay) + brushed brass/anodized aluminum T-profile aligned strictly beneath closed door leaf centerline.",
+      "qa_checkpoints": ["Zero trip lip (< 1mm flushness)", "Joint positioned directly under door centerline so neither floor leaks visually when door is closed"],
+      "file": "vault/shop_details/pending_dwg"
+    },
+    {
+      "id": "DET-FLR-02",
+      "category": "Flooring",
+      "name": "Flush Recessed / Shadow-Gap Architectural Skirting (Baseboard)",
+      "scale": "1:2",
+      "layers_cad": ["A-WALL", "A-FLR", "A-DIMS"],
+      "key_dimensions_cm": {"skirting_height": 8, "shadow_reveal": 1.5, "plaster_stop_thickness": 1.5},
+      "materials_spec": "Extruded aluminum shadow-gap plaster-stop bead installed before final wall plastering + recessed porcelain/wood/painted skirting flush with wall plane.",
+      "qa_checkpoints": ["Furniture sits completely flush against wall", "Coordinate bead installation before final plaster coat"],
+      "file": "vault/shop_details/pending_dwg"
+    },
+    {
+      "id": "DET-FLR-03",
+      "category": "Flooring",
+      "name": "Bathroom Marble Threshold & 1.5cm Wet-Zone Floor Step",
+      "scale": "1:5",
+      "layers_cad": ["A-FLR", "A-DOOR", "A-DIMS"],
+      "key_dimensions_cm": {"threshold_width": 15, "threshold_thickness": 2, "wet_step_down": 1.5},
+      "materials_spec": "20mm solid honed marble/granite sill set in waterproof C2TE S1 adhesive directly over continuous membrane turn-up, beveled 45 deg on wet edge.",
+      "qa_checkpoints": ["Water barrier sealed under threshold so bathroom wash water never wicks into corridor parquet"],
+      "file": "vault/shop_details/pending_dwg"
+    },
+    {
+      "id": "DET-FLR-04",
+      "category": "Flooring",
+      "name": "Curbless Walk-In Shower Linear Drain & Tempered Glass Channel",
+      "scale": "1:5",
+      "layers_cad": ["A-FLR", "A-PLMB", "A-DIMS"],
+      "key_dimensions_cm": {"shower_slope_pct": 2.0, "drain_offset_from_wall": 10, "glass_thickness_mm": 10},
+      "materials_spec": "Stainless steel 304/316 tile-in linear trench drain with removable hair trap & water seal + single-plane 2% floor fall + recessed stainless U-channel for 10mm extra-clear tempered glass.",
+      "qa_checkpoints": ["Water drains cleanly with zero pooling outside shower", "Glass channel bedded in neutral anti-fungal silicone"],
+      "file": "vault/shop_details/pending_dwg"
+    },
+    {
+      "id": "DET-STR-01",
+      "category": "Stairs",
+      "name": "Marble Stair Tread & Riser with Anti-Slip Groove + Concealed LED Strip",
+      "scale": "1:5",
+      "layers_cad": ["A-FLR", "A-ELEC", "A-DIMS", "A-ANNO"],
+      "key_dimensions_cm": {"tread_depth": 30, "riser_height": 16.5, "nosing_overhang": 2.5, "led_recess": 1.5},
+      "materials_spec": "30mm Galala/Triesta/Calacatta marble tread + 20mm riser + 2x3mm milled anti-slip grooves (or brushed brass inlay) + underside milled groove housing 2700K diffused LED aluminum strip.",
+      "qa_checkpoints": ["Consistent riser height (+/- 2mm tolerance across entire flight)", "Low-voltage 24V chase pre-routed inside stair wall before plaster"],
+      "file": "vault/shop_details/pending_dwg"
+    },
+    {
+      "id": "DET-STR-02",
+      "category": "Stairs",
+      "name": "Frameless Laminated Glass Stair & Void Balustrade Base Channel",
+      "scale": "1:5",
+      "layers_cad": ["A-WALL", "A-FLR", "S-COLS", "A-DIMS"],
+      "key_dimensions_cm": {"guard_height": 105, "glass_thickness_mm": 17.52, "base_shoe_depth": 12},
+      "materials_spec": "Heavy-duty anodized aluminum base shoe bolted via M12 chemical anchors into RC slab + 8+1.52SGP+8mm tempered laminated low-iron glass + rubber wedge gaskets + top minimalist cap rail.",
+      "qa_checkpoints": ["Anchored strictly into structural concrete slab (never screed or brick)", "Polished edges with max 10cm gap at side walls"],
+      "file": "vault/shop_details/pending_dwg"
+    },
+    {
+      "id": "DET-STR-03",
+      "category": "Stairs",
+      "name": "Cantilevered Floating Steel-Core & Oak-Clad Staircase",
+      "scale": "1:5",
+      "layers_cad": ["S-COLS", "A-WALL", "A-FLR", "A-DIMS"],
+      "key_dimensions_cm": {"tread_width": 110, "tread_depth": 30, "tread_thickness": 7},
+      "materials_spec": "25cm RC structural shear wall (or concealed steel stringer beam) + laser-cut 12mm steel cantilevered plates welded to wall anchor plates + solid white oak box sleeves.",
+      "qa_checkpoints": ["Structural deflection check (< L/360) before wall closure", "Zero hollow brick wall mounting permitted"],
+      "file": "vault/shop_details/pending_dwg"
+    },
+    {
+      "id": "DET-WIN-01",
+      "category": "Aluminum",
+      "name": "Thermal Break Double-Glazed Aluminum Window Sill & Drip Section",
+      "scale": "1:5",
+      "layers_cad": ["A-WIND", "A-WALL", "A-DIMS", "A-ANNO"],
+      "key_dimensions_cm": {"igu_thickness_mm": 24, "sill_overhang": 3, "sill_outward_slope_pct": 5.0},
+      "materials_spec": "Thermal-break polyamide aluminum frame (Jumbo/Alumil/Schuco) + 6mm Low-E + 12mm Argon + 6mm clear glass + EPDM perimeter gaskets + weather-silicone seal + sloped marble/aluminum sill with underside water drip groove.",
+      "qa_checkpoints": ["Weep drainage slots unblocked", "Foam + exterior weather silicone + interior acrylic sealant three-layer perimeter seal"],
+      "file": "vault/shop_details/pending_dwg"
+    },
+    {
+      "id": "DET-WIN-02",
+      "category": "Aluminum",
+      "name": "Floor-to-Ceiling Slimline Sliding Glass Door Recessed Bottom Track",
+      "scale": "1:5",
+      "layers_cad": ["A-WIND", "A-FLR", "A-PLMB", "A-DIMS"],
+      "key_dimensions_cm": {"track_recess_depth": 6, "interior_to_exterior_drop": 1.5, "linear_slot_drain_width": 4},
+      "materials_spec": "Recessed anodized drainage bottom rail embedded flush with interior porcelain + exterior stainless slot drain connected to terrace stormwater pipe.",
+      "qa_checkpoints": ["Bottom drainage channel sloped and piped before tiling", "Structural lintel deflection verified above wide spans (> 4m)"],
+      "file": "vault/shop_details/pending_dwg"
+    },
+    {
+      "id": "DET-DOR-01",
+      "category": "Doors",
+      "name": "Concealed Flush Frameless Interior Door (Invisible Hinges & Magnetic Lock)",
+      "scale": "1:2",
+      "layers_cad": ["A-DOOR", "A-WALL", "A-DIMS"],
+      "key_dimensions_cm": {"door_leaf_thickness": 4.5, "shadow_reveal_mm": 3, "clear_height": 240},
+      "materials_spec": "Extruded aluminum concealed subframe fixed prior to plastering + alkali-resistant fiberglass mesh over frame flange + 45mm acoustic solid-core leaf + 3x Tectus/Simonswerk 3D hidden hinges + magnetic latch.",
+      "qa_checkpoints": ["Subframe laser-plumbed before wall plastering", "Consistent 3mm shadow reveal around perimeter"],
+      "file": "vault/shop_details/pending_dwg"
+    },
+    {
+      "id": "DET-DOR-02",
+      "category": "Doors",
+      "name": "90-Minute Fire-Rated Escape Stairwell Steel Door Assembly",
+      "scale": "1:5",
+      "layers_cad": ["A-DOOR", "A-WALL", "A-ANNO"],
+      "key_dimensions_cm": {"min_clear_width": 90, "min_clear_height": 210, "frame_anchor_spacing": 60},
+      "materials_spec": "UL/EN 90-min galvanized steel frame grouted solid into RC/masonry opening + mineral-wool-core steel leaf + intumescent fire & smoke seal + hydraulic door closer + push-bar panic exit device.",
+      "qa_checkpoints": ["Door swings strictly in direction of egress", "Self-closes and latches cleanly without manual push"],
+      "file": "vault/shop_details/pending_dwg"
+    },
+    {
+      "id": "DET-JNR-01",
+      "category": "Joinery",
+      "name": "Fluted Wood Wall Cladding with Integrated Concealed Jib Door",
+      "scale": "1:5",
+      "layers_cad": ["A-WALL", "A-DOOR", "A-FURN", "A-DIMS"],
+      "key_dimensions_cm": {"slat_width": 2.5, "slat_gap": 1.5, "slat_depth": 1.8},
+      "materials_spec": "18mm matte black MDF backing board + white oak veneered vertical slats aligned mathematically to door jamb gap + heavy-duty concealed hinges capable of door + cladding weight.",
+      "qa_checkpoints": ["Door opening edge falls strictly inside a dark slat groove", "Zero scraping during 90-110 deg swing"],
+      "file": "vault/shop_details/pending_dwg"
+    },
+    {
+      "id": "DET-JNR-02",
+      "category": "Joinery",
+      "name": "Kitchen Base & Upper Cabinet Section with Quartz Counter & Under-Cabinet LED",
+      "scale": "1:10",
+      "layers_cad": ["A-FURN", "A-ELEC", "A-PLMB", "A-DIMS"],
+      "key_dimensions_cm": {"base_height": 90, "base_depth": 60, "toe_kick_h": 10, "backsplash_gap": 55, "upper_depth": 35},
+      "materials_spec": "18mm Goodwood/HMR carcass + HPL/Poly-lac shutters + Blum soft-close hardware + 20mm Quartz counter with 40mm mitered apron & drip groove + recessed under-cabinet 4000K CRI90 LED profile.",
+      "qa_checkpoints": ["Counter sockets set at 110cm clear of hob/sink", "Silicone seal along quartz-to-backsplash junction"],
+      "file": "vault/shop_details/pending_dwg"
+    },
+    {
+      "id": "DET-JNR-03",
+      "category": "Joinery",
+      "name": "Suspended Bathroom Vanity & Wall-Hung WC Concealed Cistern Bulkhead",
+      "scale": "1:10",
+      "layers_cad": ["A-FURN", "A-PLMB", "A-WALL", "A-DIMS"],
+      "key_dimensions_cm": {"vanity_top_ffl": 85, "vanity_clear_under": 25, "cistern_box_depth": 20, "cistern_box_height": 120},
+      "materials_spec": "Geberit/Grohe steel frame bolted to structural floor & wall + cement board cladding + porcelain/marble mitered ledge + HMR green MDF / Compact HPL floating vanity with under-vanity warm motion LED.",
+      "qa_checkpoints": ["Cistern load-tested to 400 kg", "Flush plate & valve fully accessible through front service opening"],
+      "file": "vault/shop_details/pending_dwg"
+    },
+    {
+      "id": "DET-WAL-01",
+      "category": "Walls & Acoustics",
+      "name": "High-Acoustic Double-Layer Gypsum & Rockwool Partition (STC 50)",
+      "scale": "1:5",
+      "layers_cad": ["A-WALL", "A-DIMS", "A-ANNO"],
+      "key_dimensions_cm": {"total_wall_thickness": 12.5, "stud_width": 7.5, "rockwool_thickness": 5},
+      "materials_spec": "Perimeter EPDM acoustic isolation tape under floor/ceiling U-tracks + 75mm galvanized C-studs @ 60cm + 50mm rockwool (50 kg/m3) + staggered double 12.5mm Knauf boards each face + acoustic sealant.",
+      "qa_checkpoints": ["Partition extends full height to structural slab (above false ceiling) for true room-to-room privacy", "Stagger electrical boxes by >= 60cm between opposite faces"],
+      "file": "vault/shop_details/pending_dwg"
+    },
+    {
+      "id": "DET-EXT-01",
+      "category": "Exterior Facade",
+      "name": "Mechanical Dry-Fix Hashemi Stone / Marble Exterior Facade Cladding",
+      "scale": "1:5",
+      "layers_cad": ["A-WALL", "S-COLS", "A-DIMS", "A-ANNO"],
+      "key_dimensions_cm": {"stone_thickness": 3, "air_cavity": 4, "joint_gap_mm": 4},
+      "materials_spec": "Stainless steel 304/316 L-brackets & dowels anchored via expansion bolts into RC/solid masonry + 30mm Egyptian Hashemi/Galala stone slotted top & bottom + breathable hydrophobic sealer.",
+      "qa_checkpoints": ["Mandatory mechanical fixing for any stone > 3m height", "Thermal expansion joints every 6m vertically & horizontally"],
+      "file": "vault/shop_details/pending_dwg"
+    },
+    {
+      "id": "DET-EXT-02",
+      "category": "Exterior Facade",
+      "name": "Architectural GRC / Powder-Coated Aluminum Mashrabiya Screen Sub-Frame",
+      "scale": "1:10",
+      "layers_cad": ["A-WALL", "A-WIND", "S-COLS", "A-DIMS"],
+      "key_dimensions_cm": {"screen_offset_from_glass": 40, "grc_panel_thickness": 2.5, "steel_subframe_rhs": 6},
+      "materials_spec": "Hot-dip galvanized RHS structural sub-frame anchored to RC slab edges + CNC laser-cut 4mm powder-coated aluminum or 25mm GRC perforated panels (35-50% open area) + maintenance access hinge/clearance.",
+      "qa_checkpoints": ["40-60cm cavity allows window cleaning & stack ventilation", "Wind load verified for upper floors"],
+      "file": "vault/shop_details/pending_dwg"
+    },
+    {
+      "id": "DET-MEP-01",
+      "category": "MEP Coordination",
+      "name": "Plumbing Riser Shaft Acoustic Encasement & Fire-Stopped Service Access",
+      "scale": "1:10",
+      "layers_cad": ["A-PLMB", "A-WALL", "A-DIMS", "A-ANNO"],
+      "key_dimensions_cm": {"shaft_min_width": 60, "shaft_min_depth": 60, "access_door_w": 50, "access_door_h": 70},
+      "materials_spec": "Acoustic low-noise UPVC soil stack (or standard UPVC wrapped in 25mm rockwool + MLV) + 2-hour UL firestop collar at each slab penetration + flush painted access door at cleanout & shut-off valves.",
+      "qa_checkpoints": ["Zero hard contact between pipe clamps and bedroom masonry wall (use rubber-lined clamps)", "Firestop collars inspected before closing shaft"],
+      "file": "vault/shop_details/pending_dwg"
+    }
   ]
 }

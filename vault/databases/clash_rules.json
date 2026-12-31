@@ -1,5 +1,5 @@
 {
-  "version": "1.0",
+  "version": "2.0",
   "units": "cm",
   "mep_coordination": {
     "concealed_ac_ceiling_drop_min": 35,
@@ -12,5 +12,91 @@
     "plumbing_shaft_min_depth": 60,
     "never_chase_horizontal_in_columns": true,
     "check_window_top_vs_ceiling_drop": true
+  },
+  "structural_coordination": {
+    "typical_flat_slab_thickness_cm": [20, 25],
+    "typical_solid_slab_thickness_cm": [12, 15],
+    "typical_dropped_beam_depth_cm": [45, 70],
+    "never_chase_horizontal_in_columns_or_shear_walls": true,
+    "never_cut_beam_bottom_tension_reinforcement": true,
+    "max_vertical_chase_depth_in_12cm_brick_wall": 3,
+    "max_horizontal_chase_length_in_12cm_brick_wall": 100,
+    "core_drill_min_clearance_from_column_face": 20,
+    "core_drill_requires_structural_engineer_signoff_dia_gt": 10,
+    "column_face_to_door_jamb_clearance_for_frame": 12,
+    "check_structural_drop_beam_vs_ac_duct_route": "Never pass concealed AC main duct under a 60cm dropped beam without verifying >= 240 cm clear headroom; relocate FCU or drop beam sleeve before concrete pour."
+  },
+  "hvac_coordination": {
+    "concealed_fcu_or_dx_plenum_drop_min": 35,
+    "concealed_fcu_or_dx_plenum_drop_ideal": 45,
+    "concealed_fcu_access_hatch_min_dims": [60, 60],
+    "split_ac_indoor_top_clearance_below_ceiling_min": 15,
+    "split_ac_indoor_side_clearance_min": 15,
+    "split_ac_condensate_drain_slope_min_pct": 1.5,
+    "split_ac_drain_u_trap_mandatory": "Always install condensate P/U-trap or connect to floor trap inlet (never directly open to sewer stack) to prevent foul odors.",
+    "linear_bar_grille_to_curtain_box_clearance_min": 25,
+    "linear_bar_grille_to_pendant_or_chandelier_clearance_min": 100,
+    "bathroom_exhaust_duct_min_dia_cm": 10,
+    "kitchen_hood_exhaust_duct_min_dia_cm": 15,
+    "kitchen_hood_max_90deg_bends_count": 3,
+    "outdoor_condenser_front_discharge_clearance_min": 100,
+    "outdoor_condenser_rear_intake_clearance_min": 30,
+    "avoid_condenser_in_unventilated_manwar": "Do not trap >2 split condensers inside a narrow closed manwar (< 1.5m) — hot air recirculation causes compressor trip in Egyptian summers."
+  },
+  "plumbing_and_wet_areas": {
+    "wet_area_structural_slab_drop_sunken_min": 10,
+    "wet_area_structural_slab_drop_ideal": 15,
+    "wet_area_finished_floor_step_down_from_dry": 1.5,
+    "wc_soil_pipe_dia_cm": 11,
+    "wc_soil_pipe_slope_pct": [1.0, 2.0],
+    "wc_max_horizontal_run_to_main_stack_without_revent": 180,
+    "waste_pipe_basin_shower_floor_trap_dia_cm": 5,
+    "waste_pipe_slope_min_pct": 2.0,
+    "concealed_cistern_frame_wall_depth_min": 18,
+    "plumbing_shaft_single_riser_min_dims": [60, 60],
+    "plumbing_shaft_multi_riser_min_dims": [60, 100],
+    "plumbing_shaft_access_door_min_dims": [50, 70],
+    "hot_cold_mixer_stubout_center_spacing": 15,
+    "hot_water_side_convention": "Hot on LEFT, Cold on RIGHT (facing wall)",
+    "waterproofing_wall_upturn_general_wet_min": 30,
+    "waterproofing_wall_upturn_inside_shower_min": 180,
+    "waterproofing_flood_test_hours": 48,
+    "inspection_manhole_min_distance_from_building_foundation": 100,
+    "never_place_sewer_manhole_inside_habitable_room": true
+  },
+  "electrical_and_low_current": {
+    "hv_power_to_low_current_data_parallel_separation_min": 25,
+    "hv_to_low_current_crossing_angle_deg": 90,
+    "socket_horizontal_clearance_from_sink_or_shower_min": 60,
+    "electrical_socket_clearance_from_natural_gas_pipe_min": 30,
+    "recessed_downlight_plenum_depth_clearance_min": 10,
+    "light_switch_offset_from_door_frame_latch_side": 15,
+    "never_place_light_switches_behind_open_door_leaf": true,
+    "verify_downlight_grid_vs_ac_diffuser_and_sprinklers": "Maintain >= 30 cm clearance between recessed downlights, linear AC diffusers, smoke detectors, and fire sprinklers."
+  },
+  "ceilings_curtains_openings": {
+    "window_lintel_clearance_above_frame_for_gypsum_drop": "Verify (Structural Ceiling Height - Window Top Frame Height) >= (Gypsum Ceiling Drop + 5 cm); otherwise create a recessed curtain/window pocket so inward-opening sashes never hit the ceiling.",
+    "curtain_box_single_track_width_min": 15,
+    "curtain_box_double_track_width_min": 20,
+    "curtain_box_double_track_ideal": 25,
+    "curtain_box_motorized_triple_width_min": 30,
+    "curtain_box_depth_min": 15,
+    "curtain_box_depth_ideal": 20,
+    "curtain_box_led_strip_offset_from_front_lip": 5,
+    "flush_door_header_must_coordinate_before_plaster": "Concealed aluminum frames for flush doors must be installed and plumbed before final plastering and gypsum ceiling closure."
+  },
+  "acoustic_and_thermal_isolation": {
+    "acoustic_drywall_partition_spec": "Double 12.5mm gypsum each side on 75mm galvanized studs + 50-75mm rockwool (45-60 kg/m3) + acoustic perimeter tape -> STC 48-52.",
+    "bedroom_adjacent_to_bathroom_wall_spec": "Minimum 25cm solid brick OR acoustic insulated wall + wrap all vertical soil stacks with 25mm acoustic mineral wool/mass-loaded vinyl or specify Geberit Silent-PP.",
+    "apartment_floating_floor_underlay_mm": [5, 10],
+    "roof_thermal_waterproof_sandwich_layers": [
+      "Structural RC slab cleaned & primed",
+      "Sloped foam concrete (min 1% slope to roof drains)",
+      "4mm SBS/APP bituminous membrane (or PU liquid membrane) with 30cm parapet upturn",
+      "5cm Extruded Polystyrene (XPS 32-35 kg/m3) thermal insulation boards",
+      "200g/m2 non-woven geotextile separation membrane",
+      "Sand bed + exterior mosaic/porcelain roof tiles with expansion joints every 4m"
+    ],
+    "west_south_facade_glazing_egypt": "Mandatory Double-Glazed Low-E (6+12A+6 or 6+16A+6, SHGC <= 0.35) + thermal break aluminum for Cairo/Upper Egypt west and south elevations."
   }
 }
