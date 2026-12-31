@@ -5,32 +5,191 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>ARCH-OFFICE-OS — لوحة المهندس المشرف</title>
 <style>
-  :root { --bg:#0f1115; --card:#171a21; --border:#2a2f3a; --accent:#d4a373; --ok:#3fb950; --warn:#e3b341; --txt:#e6edf3; --muted:#8b949e; }
-  * { box-sizing:border-box; font-family: "Segoe UI", Tahoma, sans-serif; }
-  body { margin:0; background:var(--bg); color:var(--txt); padding:20px; }
-  header { display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:14px; margin-bottom:20px; }
-  h1 { margin:0; font-size:20px; color:var(--accent); }
-  .grid { display:grid; grid-template-columns: 320px 1fr; gap:18px; }
-  .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:16px; margin-bottom:16px; }
-  h2 { margin:0 0 12px; font-size:15px; color:var(--accent); }
-  input, select, textarea, button { width:100%; padding:9px 11px; border-radius:7px; border:1px solid var(--border); background:#0d1016; color:var(--txt); margin-bottom:8px; font-size:13px; }
-  button { background:var(--accent); color:#111; font-weight:700; cursor:pointer; border:none; }
-  button.sec { background:#232936; color:var(--txt); border:1px solid var(--border); }
-  button.ok { background:var(--ok); color:#0b130d; }
-  button.warn { background:var(--warn); color:#111; }
-  .row { display:flex; gap:8px; }
-  pre { background:#0b0d12; padding:12px; border-radius:8px; overflow:auto; max-height:260px; font-size:12px; direction:ltr; text-align:left; border:1px solid var(--border); }
-  .gallery { display:grid; grid-template-columns:repeat(auto-fill, minmax(180px, 1fr)); gap:10px; margin-top:10px; }
-  .gallery img { width:100%; height:130px; object-fit:cover; border-radius:6px; border:1px solid var(--border); cursor:pointer; }
-  .vault-item { border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:8px; background:#11141b; }
-  .badge { display:inline-block; padding:2px 7px; border-radius:4px; background:#232936; color:var(--accent); font-size:11px; margin-left:5px; }
-  .muted { color:var(--muted); font-size:12px; }
+  :root {
+    --bg: #0f1115;
+    --card: #171a21;
+    --card-2: #11141b;
+    --border: #2a2f3a;
+    --accent: #d4a373;
+    --accent-hover: #e1b689;
+    --ok: #3fb950;
+    --warn: #e3b341;
+    --redline: #ff2d2d;
+    --txt: #e6edf3;
+    --muted: #8b949e;
+  }
+  * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--txt); padding: 20px; }
+  header {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 20px;
+  }
+  h1 { margin: 0; font-size: 20px; color: var(--accent); }
+  .grid { display: grid; grid-template-columns: 330px 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px; margin-bottom: 16px;
+  }
+  .card-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    margin-bottom: 12px; flex-wrap: wrap;
+  }
+  h2 { margin: 0 0 12px; font-size: 15px; color: var(--accent); }
+  .card-head h2 { margin: 0; }
+  input, select, textarea, button {
+    width: 100%; padding: 9px 11px; border-radius: 7px;
+    border: 1px solid var(--border); background: #0d1016; color: var(--txt);
+    margin-bottom: 8px; font-size: 13px;
+  }
+  input[type="range"] { padding: 0; background: transparent; border: none; margin: 0; }
+  button {
+    background: var(--accent); color: #111; font-weight: 700; cursor: pointer;
+    border: none; transition: opacity .15s, background .15s, border-color .15s;
+  }
+  button:hover:not(:disabled) { opacity: 0.92; }
+  button:disabled { opacity: 0.55; cursor: not-allowed; }
+  button.sec { background: #232936; color: var(--txt); border: 1px solid var(--border); }
+  button.ok { background: var(--ok); color: #0b130d; }
+  button.warn { background: var(--warn); color: #111; }
+  button.danger { background: var(--redline); color: #fff; }
+  button.inline-btn { width: auto; margin: 0; padding: 7px 14px; white-space: nowrap; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  pre {
+    background: #0b0d12; padding: 12px; border-radius: 8px; overflow: auto;
+    max-height: 260px; font-size: 12px; direction: ltr; text-align: left;
+    border: 1px solid var(--border); margin: 0; white-space: pre-wrap; word-break: break-word;
+  }
+  .gallery {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 12px; margin-top: 12px;
+  }
+  .gal-card {
+    background: var(--card-2); border: 1px solid var(--border); border-radius: 8px;
+    overflow: hidden; cursor: pointer; transition: border-color .15s, transform .15s;
+    position: relative;
+  }
+  .gal-card:hover { border-color: var(--redline); transform: translateY(-2px); }
+  .gal-card img { width: 100%; height: 135px; object-fit: cover; display: block; background: #090b0f; }
+  .gal-meta { padding: 7px 9px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .gal-name {
+    font-size: 11px; color: var(--txt); overflow: hidden; text-overflow: ellipsis;
+    white-space: nowrap; direction: ltr; text-align: left; flex: 1;
+  }
+  .gal-hint {
+    position: absolute; top: 7px; left: 7px; background: rgba(15, 17, 21, 0.85);
+    color: #fff; border: 1px solid rgba(255, 45, 45, 0.7); border-radius: 5px;
+    padding: 2px 7px; font-size: 10px; pointer-events: none;
+  }
+  .gal-redline-tag {
+    position: absolute; top: 7px; right: 7px; background: var(--redline);
+    color: #fff; border-radius: 4px; padding: 2px 6px; font-size: 10px; font-weight: 700;
+  }
+  .vault-item {
+    border: 1px solid var(--border); border-radius: 8px; padding: 10px;
+    margin-bottom: 8px; background: var(--card-2);
+  }
+  .badge {
+    display: inline-block; padding: 2px 7px; border-radius: 4px;
+    background: #232936; color: var(--accent); font-size: 11px; margin-left: 5px;
+  }
+  .badge-ext {
+    display: inline-block; min-width: 46px; text-align: center; padding: 3px 7px;
+    border-radius: 5px; font-size: 11px; font-weight: 700; direction: ltr;
+    background: #232936; color: var(--accent);
+  }
+  .ext-xlsx { background: rgba(63, 185, 80, 0.18); color: #56d364; }
+  .ext-pptx { background: rgba(227, 179, 65, 0.18); color: #f0c056; }
+  .ext-html { background: rgba(56, 189, 248, 0.18); color: #58c7fa; }
+  .ext-mp4  { background: rgba(168, 85, 247, 0.18); color: #c084fc; }
+  .ext-dxf  { background: rgba(212, 163, 115, 0.22); color: #e1b689; }
+  .ext-png  { background: rgba(255, 45, 45, 0.18); color: #ff6b6b; }
+  .ext-md   { background: rgba(139, 148, 158, 0.2); color: #c9d1d9; }
+  .muted { color: var(--muted); font-size: 12px; }
+
+  /* Deliverables Panel */
+  .deliverables-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .deliv-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    flex-wrap: wrap; padding: 10px 12px; border-radius: 8px;
+    background: var(--card-2); border: 1px solid var(--border);
+  }
+  .deliv-info { display: flex; align-items: center; gap: 10px; min-width: 220px; flex: 1; }
+  .deliv-name { font-size: 13px; font-weight: 600; direction: ltr; text-align: left; word-break: break-all; }
+  .deliv-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .link-btn {
+    display: inline-block; padding: 6px 11px; border-radius: 6px; font-size: 12px;
+    font-weight: 700; text-decoration: none; border: 1px solid var(--border);
+    background: #232936; color: var(--txt); cursor: pointer;
+  }
+  .link-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .link-btn.primary { background: var(--accent); color: #111; border-color: var(--accent); }
+  .link-btn.primary:hover { background: var(--accent-hover); color: #111; }
+  .pipeline-box { margin-top: 10px; display: none; }
+  .pipeline-box.show { display: block; }
+  .step-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .step-pill {
+    font-size: 11px; padding: 3px 8px; border-radius: 99px; border: 1px solid var(--border);
+    background: #1b2029; color: var(--txt);
+  }
+  .step-pill.pass { border-color: var(--ok); color: var(--ok); }
+  .step-pill.fail { border-color: var(--redline); color: #ff6b6b; }
+  .step-pill.skip { border-color: var(--warn); color: var(--warn); }
+
+  /* Full-Screen Redline Canvas Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 9999; display: none; flex-direction: column;
+    background: rgba(8, 10, 14, 0.96); color: var(--txt);
+  }
+  .modal-backdrop.open { display: flex; }
+  .rl-header {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 10px 16px; background: #141820; border-bottom: 1px solid var(--border);
+  }
+  .rl-title { font-size: 14px; font-weight: 700; color: var(--accent); display: flex; align-items: center; gap: 8px; }
+  .rl-toolbar {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    padding: 10px 16px; background: #171b24; border-bottom: 1px solid var(--border);
+  }
+  .tool-group {
+    display: flex; align-items: center; gap: 6px; padding-left: 10px;
+    border-left: 1px solid var(--border);
+  }
+  .tool-group:last-child { border-left: none; padding-left: 0; }
+  .tool-btn {
+    width: auto; margin: 0; padding: 7px 12px; font-size: 12px;
+    background: #232936; color: var(--txt); border: 1px solid var(--border);
+  }
+  .tool-btn.active {
+    background: var(--redline); color: #fff; border-color: #ff6b6b;
+  }
+  .callout-input {
+    width: 220px; margin: 0; padding: 6px 10px; font-size: 12px;
+    background: #0d1016; border: 1px solid var(--border); color: var(--txt);
+  }
+  .brush-wrap { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+  .brush-wrap input[type="range"] { width: 100px; accent-color: var(--redline); }
+  .rl-stage {
+    flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
+    padding: 14px; overflow: auto; background: #0a0c10; position: relative;
+  }
+  #redlineCanvas {
+    max-width: 100%; max-height: 100%; object-fit: contain;
+    border: 1px solid #353c4a; border-radius: 6px; background: #0f1115;
+    cursor: crosshair; touch-action: none; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+  }
+  .rl-footer {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 12px 16px; background: #141820; border-top: 1px solid var(--border);
+  }
+  .rl-footer input[type="text"] { flex: 1; min-width: 240px; margin: 0; }
+  .rl-status { font-size: 12px; color: var(--muted); min-width: 180px; }
 </style>
 </head>
 <body>
 <header>
   <h1>🏛️ ARCH-OFFICE-OS — لوحة المهندس المشرف</h1>
-  <span class="muted">العقل: Antigravity | التكلفة: 0 جنيه | التشغيل: محلي</span>
+  <span class="muted">العقل: Antigravity | التكلفة: 0 جنيه | التشغيل: محلي 100% (Offline)</span>
 </header>
 
 <div class="grid">
@@ -39,7 +198,7 @@
       <h2>1. اختيار أو إنشاء مشروع</h2>
       <select id="projectSelect" onchange="loadProject()"></select>
       <div class="row">
-        <input id="newProjName" placeholder="اسم مشروع جديد (مثلاً villa_zayed)" />
+        <input id="newProjName" placeholder="اسم مشروع جديد (مثلاً villa_zayed)" onkeydown="if(event.key==='Enter')createProject()" />
         <button style="width:90px" onclick="createProject()">إنشاء</button>
       </div>
     </div>
@@ -67,7 +226,27 @@
 
   <div>
     <div class="card">
-      <h2>تقرير الاستيعاب والمعاينات البصرية</h2>
+      <div class="card-head">
+        <h2>📦 مخرجات المشروع الجاهزة للتحميل (Deliverables)</h2>
+        <div class="row">
+          <button id="btnRunPipeline" class="ok inline-btn" onclick="runFullPipeline()">⚡ تشغيل خط الإنتاج الكامل</button>
+          <button class="sec inline-btn" onclick="loadDeliverables()">تحديث</button>
+        </div>
+      </div>
+      <div id="pipelineBox" class="pipeline-box">
+        <div id="pipelineSteps" class="step-pills"></div>
+        <pre id="pipelineOutput"></pre>
+      </div>
+      <div id="deliverablesList" class="deliverables-list">
+        <p class="muted">اختر مشروعاً لعرض المخرجات الجاهزة للتحميل...</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>تقرير الاستيعاب والمعاينات البصرية</h2>
+        <span class="muted">🖍️ اضغط على أي صورة أو معاينة CAD لفتح نافذة القلم الأحمر (Redline)</span>
+      </div>
       <pre id="reportBox">اختر مشروعاً لعرض التقرير...</pre>
       <div id="gallery" class="gallery"></div>
     </div>
@@ -83,12 +262,72 @@
   </div>
 </div>
 
+<!-- Full-Screen Interactive Redline Canvas Modal -->
+<div id="redlineModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Redline Markup Modal">
+  <div class="rl-header">
+    <div class="rl-title">
+      <span>🖍️ محرر التعديلات بالقلم الأحمر (Redline Markup)</span>
+      <span id="rlSourceLabel" class="badge"></span>
+    </div>
+    <div class="row">
+      <a id="rlOpenOriginal" class="link-btn" href="#" target="_blank">فتح الصورة الأصلية ↗</a>
+      <button class="sec inline-btn" onclick="closeRedlineModal()">✕ إغلاق</button>
+    </div>
+  </div>
+
+  <div class="rl-toolbar">
+    <div class="tool-group">
+      <button class="tool-btn active" data-tool="pen" onclick="setRedlineTool('pen')">✏️ قلم حر</button>
+      <button class="tool-btn" data-tool="circle" onclick="setRedlineTool('circle')">⭕ دائرة</button>
+      <button class="tool-btn" data-tool="rect" onclick="setRedlineTool('rect')">⬜ مستطيل</button>
+      <button class="tool-btn" data-tool="text" onclick="setRedlineTool('text')">🏷️ نص (Callout)</button>
+    </div>
+
+    <div class="tool-group">
+      <input id="calloutTextInput" class="callout-input" type="text" placeholder="نص الملاحظة عند استخدام أداة النص..." />
+    </div>
+
+    <div class="tool-group brush-wrap">
+      <span>حجم القلم:</span>
+      <input id="redlineBrush" type="range" min="2" max="18" value="4" oninput="updateBrushLabel()" />
+      <strong id="brushSizeVal" style="color:var(--txt);min-width:34px;direction:ltr;">4px</strong>
+      <span style="display:inline-block;width:16px;height:16px;border-radius:50%;background:#ff2d2d;border:1px solid #fff;" title="Redline #ff2d2d"></span>
+    </div>
+
+    <div class="tool-group">
+      <button class="tool-btn" onclick="undoRedlineStroke()" title="Ctrl+Z">↩ تراجع</button>
+      <button class="tool-btn" onclick="clearRedlineCanvas()">🗑️ مسح</button>
+    </div>
+  </div>
+
+  <div class="rl-stage">
+    <canvas id="redlineCanvas"></canvas>
+  </div>
+
+  <div class="rl-footer">
+    <input id="redlineComment" type="text" placeholder="تعليق المهندس المشرف على التعديل (يُسجّل تلقائياً في architect_notes.md)..." />
+    <span id="redlineStatus" class="rl-status"></span>
+    <button id="btnSaveRedline" class="danger inline-btn" onclick="saveRedline()">🖍️ حفظ التعديل بالقلم الأحمر (Save Redline)</button>
+  </div>
+</div>
+
 <script>
+const REDLINE_COLOR = '#ff2d2d';
+
+function escHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 async function refreshProjects(selectName) {
   const res = await fetch('/api/projects');
   const list = await res.json();
   const sel = document.getElementById('projectSelect');
-  sel.innerHTML = list.map(p => `<option value="${p}">${p}</option>`).join('');
+  sel.innerHTML = list.map(p => `<option value="${escHtml(p)}">${escHtml(p)}</option>`).join('');
   if (selectName && list.includes(selectName)) sel.value = selectName;
   loadProject();
 }
@@ -96,8 +335,16 @@ async function refreshProjects(selectName) {
 async function createProject() {
   const name = document.getElementById('newProjName').value.trim();
   if (!name) return;
-  const res = await fetch('/api/projects/create', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name})});
+  const res = await fetch('/api/projects/create', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({name})
+  });
   const data = await res.json();
+  if (data.error) {
+    document.getElementById('uploadStatus').textContent = '❌ ' + data.error;
+    return;
+  }
   document.getElementById('newProjName').value = '';
   refreshProjects(data.project);
 }
@@ -105,11 +352,111 @@ async function createProject() {
 async function loadProject() {
   const p = document.getElementById('projectSelect').value;
   if (!p) return;
-  const res = await fetch('/api/project-status?project=' + encodeURIComponent(p));
-  const data = await res.json();
-  document.getElementById('reportBox').textContent = data.report || 'لا يوجد تقرير استيعاب بعد. ارفع ملفاتك ثم اضغط "تشغيل محرك الاستيعاب".';
+  const [statusRes] = await Promise.all([
+    fetch('/api/project-status?project=' + encodeURIComponent(p)),
+    loadDeliverables(p)
+  ]);
+  const data = await statusRes.json();
+  document.getElementById('reportBox').textContent =
+    data.report || 'لا يوجد تقرير استيعاب بعد. ارفع ملفاتك ثم اضغط "تشغيل محرك الاستيعاب".';
+
   const gal = document.getElementById('gallery');
-  gal.innerHTML = (data.previews || []).map(src => `<a href="${src}" target="_blank"><img src="${src}" /></a>`).join('');
+  const items = data.preview_items && data.preview_items.length
+    ? data.preview_items
+    : (data.previews || []).map(url => ({url, name: url.split('/').pop(), folder: '', is_redline: false}));
+
+  if (!items.length) {
+    gal.innerHTML = '<p class="muted">لا توجد صور أو معاينات بصرية في هذا المشروع بعد.</p>';
+    return;
+  }
+
+  gal.innerHTML = items.map(item => `
+    <div class="gal-card" data-url="${escHtml(item.url)}" data-name="${escHtml(item.name)}" onclick="openRedlineFromEl(this)" title="اضغط لفتح محرر القلم الأحمر">
+      ${item.is_redline ? '<span class="gal-redline-tag">REDLINE</span>' : ''}
+      <span class="gal-hint">🖍️ قلم أحمر</span>
+      <img src="${escHtml(item.url)}" alt="${escHtml(item.name)}" loading="lazy" />
+      <div class="gal-meta">
+        <span class="gal-name">${escHtml(item.name)}</span>
+        ${item.folder ? `<span class="badge">${escHtml(item.folder)}</span>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+async function loadDeliverables(projectOverride) {
+  const p = projectOverride || document.getElementById('projectSelect').value;
+  const box = document.getElementById('deliverablesList');
+  if (!p) return;
+  try {
+    const res = await fetch('/api/deliverables?project=' + encodeURIComponent(p));
+    const data = await res.json();
+    const list = data.deliverables || [];
+    if (!list.length) {
+      box.innerHTML = '<p class="muted">لا توجد مخرجات بعد في <code>06_boq_delivery/</code> أو <code>05_working_drawings/</code>. اضغط «⚡ تشغيل خط الإنتاج الكامل» لتوليدها.</p>';
+      return;
+    }
+    box.innerHTML = list.map(d => {
+      const extClean = (d.ext || '').replace('.', '').toLowerCase();
+      const extBadge = extClean.toUpperCase() || 'FILE';
+      const isPng = extClean === 'png';
+      return `
+        <div class="deliv-row">
+          <div class="deliv-info">
+            <span class="badge-ext ext-${escHtml(extClean)}">${escHtml(extBadge)}</span>
+            <div>
+              <div class="deliv-name">${escHtml(d.name)}</div>
+              <div class="muted">${escHtml(d.folder)} • ${escHtml(d.size_human)}</div>
+            </div>
+          </div>
+          <div class="deliv-actions">
+            ${isPng ? `<button class="sec inline-btn" style="padding:5px 10px;font-size:12px" data-url="${escHtml(d.url)}" data-name="${escHtml(d.name)}" onclick="openRedlineFromEl(this)">🖍️ قلم أحمر</button>` : ''}
+            <a class="link-btn" href="${escHtml(d.url)}" target="_blank">👁️ فتح</a>
+            <a class="link-btn primary" href="${escHtml(d.download_url)}" download="${escHtml(d.name)}">⬇️ تحميل</a>
+          </div>
+        </div>
+      `;
+    }).join('');
+  } catch (err) {
+    box.innerHTML = '<p class="muted">تعذّر تحميل قائمة المخرجات.</p>';
+  }
+}
+
+async function runFullPipeline() {
+  const p = document.getElementById('projectSelect').value;
+  if (!p) return;
+  const btn = document.getElementById('btnRunPipeline');
+  const pbox = document.getElementById('pipelineBox');
+  const psteps = document.getElementById('pipelineSteps');
+  const pout = document.getElementById('pipelineOutput');
+
+  btn.disabled = true;
+  btn.textContent = '⏳ جاري تشغيل خط الإنتاج الكامل...';
+  pbox.classList.add('show');
+  psteps.innerHTML = '<span class="step-pill">⏳ Intake → BOQ → Presentation → Video → QA Gate</span>';
+  pout.textContent = 'Running full architectural pipeline for ' + p + ' ...';
+
+  try {
+    const res = await fetch('/api/run-pipeline', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({project: p})
+    });
+    const data = await res.json();
+    if (Array.isArray(data.steps)) {
+      psteps.innerHTML = data.steps.map(s => {
+        const cls = s.skipped ? 'skip' : (s.ok ? 'pass' : 'fail');
+        const icon = s.skipped ? '⏭️' : (s.ok ? '✅' : '❌');
+        return `<span class="step-pill ${cls}">${icon} ${escHtml(s.step)}</span>`;
+      }).join('');
+    }
+    pout.textContent = data.output || JSON.stringify(data, null, 2);
+    await loadProject();
+  } catch (err) {
+    pout.textContent = 'ERROR: ' + err;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '⚡ تشغيل خط الإنتاج الكامل';
+  }
 }
 
 async function uploadFiles() {
@@ -119,17 +466,25 @@ async function uploadFiles() {
   const st = document.getElementById('uploadStatus');
   for (const f of files) {
     st.textContent = 'جاري رفع: ' + f.name;
-    await fetch(`/api/upload?project=${encodeURIComponent(p)}&filename=${encodeURIComponent(f.name)}`, {method:'POST', body: f});
+    await fetch(`/api/upload?project=${encodeURIComponent(p)}&filename=${encodeURIComponent(f.name)}`, {
+      method: 'POST',
+      body: f
+    });
   }
   st.textContent = `✅ تم رفع ${files.length} ملف إلى 00_inbox/`;
   document.getElementById('fileInput').value = '';
+  loadProject();
 }
 
 async function saveNote() {
   const p = document.getElementById('projectSelect').value;
   const text = document.getElementById('noteInput').value.trim();
   if (!p || !text) return;
-  await fetch('/api/note', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({project:p, text})});
+  await fetch('/api/note', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({project: p, text})
+  });
   document.getElementById('noteInput').value = '';
   document.getElementById('uploadStatus').textContent = '✅ تم حفظ الملاحظة في architect_notes.md';
 }
@@ -138,7 +493,11 @@ async function runIntake() {
   const p = document.getElementById('projectSelect').value;
   const st = document.getElementById('uploadStatus');
   st.textContent = '⏳ جاري تحليل الملفات واللوحات...';
-  const res = await fetch('/api/run-intake', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({project:p})});
+  const res = await fetch('/api/run-intake', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({project: p})
+  });
   const data = await res.json();
   st.textContent = data.output || 'تم';
   loadProject();
@@ -148,7 +507,11 @@ async function submitDecision(status) {
   const p = document.getElementById('projectSelect').value;
   const phase = document.getElementById('phaseInput').value;
   const comment = document.getElementById('decisionComment').value;
-  await fetch('/api/approve', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({project:p, phase, status, comment})});
+  await fetch('/api/approve', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({project: p, phase, status, comment})
+  });
   document.getElementById('decisionComment').value = '';
   document.getElementById('uploadStatus').textContent = `✅ تم تسجيل قرار المشرف: ${status}`;
 }
@@ -158,18 +521,329 @@ async function searchVault() {
   const res = await fetch('/api/vault-search?q=' + encodeURIComponent(q));
   const data = await res.json();
   let html = '';
-  if (data.designs.length) {
+  if (data.designs && data.designs.length) {
     html += '<h3 class="muted">بطاقات خزنة التصميمات:</h3>' + data.designs.map(d =>
-      `<div class="vault-item"><b>${d.title}</b> <span class="badge">${d.style}</span> <span class="badge">${d.space_type}</span><div class="muted">${d.materials} | ${d.lighting}</div><div class="muted">${d.notes}</div></div>`
+      `<div class="vault-item"><b>${escHtml(d.title)}</b> <span class="badge">${escHtml(d.style)}</span> <span class="badge">${escHtml(d.space_type)}</span><div class="muted">${escHtml(d.materials)} | ${escHtml(d.lighting)}</div><div class="muted">${escHtml(d.notes)}</div></div>`
     ).join('');
   }
-  if (data.polyhaven.length) {
+  if (data.polyhaven && data.polyhaven.length) {
     html += '<h3 class="muted">أصول Poly Haven المجانية (PBR / HDRI / 3D):</h3>' + data.polyhaven.map(a =>
-      `<div class="vault-item"><b>${a.name}</b> <span class="badge">${a.type}</span> <a style="color:#d4a373" href="${a.url}" target="_blank">فتح في Poly Haven</a></div>`
+      `<div class="vault-item"><b>${escHtml(a.name)}</b> <span class="badge">${escHtml(a.type)}</span> <a style="color:#d4a373" href="${escHtml(a.url)}" target="_blank">فتح في Poly Haven</a></div>`
     ).join('');
   }
   document.getElementById('vaultResults').innerHTML = html || '<p class="muted">لا توجد نتائج مطابقة.</p>';
 }
+
+/* ==================== Interactive Redline Canvas Engine ==================== */
+const rlState = {
+  open: false,
+  tool: 'pen',
+  brushSize: 4,
+  color: REDLINE_COLOR,
+  sourceUrl: '',
+  sourceName: '',
+  baseImage: null,
+  strokes: [],
+  activeStroke: null,
+  drawing: false
+};
+
+const rlCanvas = document.getElementById('redlineCanvas');
+const rlCtx = rlCanvas.getContext('2d');
+
+function updateBrushLabel() {
+  const val = parseInt(document.getElementById('redlineBrush').value, 10) || 4;
+  rlState.brushSize = val;
+  document.getElementById('brushSizeVal').textContent = val + 'px';
+}
+
+function setRedlineTool(tool) {
+  rlState.tool = tool;
+  document.querySelectorAll('.rl-toolbar .tool-btn[data-tool]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tool === tool);
+  });
+  const calloutInput = document.getElementById('calloutTextInput');
+  if (tool === 'text') {
+    calloutInput.style.borderColor = REDLINE_COLOR;
+    calloutInput.focus();
+  } else {
+    calloutInput.style.borderColor = '';
+  }
+}
+
+function openRedlineFromEl(el) {
+  openRedlineModal(el.dataset.url || '', el.dataset.name || '');
+}
+
+function openRedlineModal(imageUrl, label) {
+  rlState.open = true;
+  rlState.sourceUrl = imageUrl;
+  rlState.sourceName = label || imageUrl.split('/').pop();
+  rlState.strokes = [];
+  rlState.activeStroke = null;
+  rlState.drawing = false;
+
+  document.getElementById('rlSourceLabel').textContent = rlState.sourceName;
+  document.getElementById('rlOpenOriginal').href = imageUrl;
+  document.getElementById('redlineComment').value = '';
+  document.getElementById('redlineStatus').textContent = 'جاري تحميل الصورة...';
+  document.getElementById('redlineModal').classList.add('open');
+
+  const img = new Image();
+  img.onload = () => {
+    const maxDim = 1920;
+    let w = img.naturalWidth || 1200;
+    let h = img.naturalHeight || 800;
+    if (w > maxDim || h > maxDim) {
+      const scale = Math.min(maxDim / w, maxDim / h);
+      w = Math.round(w * scale);
+      h = Math.round(h * scale);
+    }
+    rlCanvas.width = w;
+    rlCanvas.height = h;
+    rlState.baseImage = img;
+    redrawRedlineCanvas();
+    document.getElementById('redlineStatus').textContent = `جاهز للتعديل (${w}×${h}px)`;
+  };
+  img.onerror = () => {
+    document.getElementById('redlineStatus').textContent = '❌ تعذّر تحميل الصورة داخل اللوحة.';
+  };
+  img.src = imageUrl;
+}
+
+function closeRedlineModal() {
+  rlState.open = false;
+  rlState.drawing = false;
+  rlState.activeStroke = null;
+  document.getElementById('redlineModal').classList.remove('open');
+}
+
+function getCanvasPoint(evt) {
+  const rect = rlCanvas.getBoundingClientRect();
+  const scaleX = rlCanvas.width / (rect.width || 1);
+  const scaleY = rlCanvas.height / (rect.height || 1);
+  return {
+    x: (evt.clientX - rect.left) * scaleX,
+    y: (evt.clientY - rect.top) * scaleY
+  };
+}
+
+function getScaledWidth(size) {
+  const factor = Math.max(1, Math.min(rlCanvas.width, rlCanvas.height) / 900);
+  return size * factor;
+}
+
+function drawStroke(ctx, st) {
+  ctx.save();
+  ctx.strokeStyle = st.color || REDLINE_COLOR;
+  ctx.fillStyle = st.color || REDLINE_COLOR;
+  ctx.lineWidth = getScaledWidth(st.size || 4);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  if (st.type === 'pen') {
+    const pts = st.points || [];
+    if (pts.length === 1) {
+      ctx.beginPath();
+      ctx.arc(pts[0].x, pts[0].y, ctx.lineWidth / 2, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (pts.length > 1) {
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) {
+        ctx.lineTo(pts[i].x, pts[i].y);
+      }
+      ctx.stroke();
+    }
+  } else if (st.type === 'rect') {
+    const x = Math.min(st.x1, st.x2);
+    const y = Math.min(st.y1, st.y2);
+    const w = Math.abs(st.x2 - st.x1);
+    const h = Math.abs(st.y2 - st.y1);
+    ctx.strokeRect(x, y, w, h);
+  } else if (st.type === 'circle') {
+    const cx = (st.x1 + st.x2) / 2;
+    const cy = (st.y1 + st.y2) / 2;
+    const rx = Math.abs(st.x2 - st.x1) / 2;
+    const ry = Math.abs(st.y2 - st.y1) / 2;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, Math.max(rx, 1), Math.max(ry, 1), 0, 0, Math.PI * 2);
+    ctx.stroke();
+  } else if (st.type === 'text') {
+    const scale = Math.max(1, Math.min(rlCanvas.width, rlCanvas.height) / 900);
+    const fontSize = Math.round((14 + (st.size || 4) * 1.6) * scale);
+    ctx.font = `bold ${fontSize}px "Segoe UI", Tahoma, Arial, sans-serif`;
+    ctx.textBaseline = 'middle';
+    const padX = Math.round(10 * scale);
+    const padY = Math.round(6 * scale);
+    const metrics = ctx.measureText(st.text);
+    const boxW = metrics.width + padX * 2;
+    const boxH = fontSize + padY * 2;
+
+    // Anchor dot
+    ctx.beginPath();
+    ctx.arc(st.x, st.y, Math.round(5 * scale), 0, Math.PI * 2);
+    ctx.fill();
+
+    // Callout pill next to anchor dot
+    const bx = Math.min(Math.max(st.x + Math.round(10 * scale), 6), Math.max(6, rlCanvas.width - boxW - 6));
+    const by = Math.min(Math.max(st.y - boxH / 2, 6), Math.max(6, rlCanvas.height - boxH - 6));
+
+    ctx.fillStyle = 'rgba(15, 17, 21, 0.88)';
+    ctx.fillRect(bx, by, boxW, boxH);
+    ctx.lineWidth = Math.max(2, Math.round(2.5 * scale));
+    ctx.strokeStyle = st.color || REDLINE_COLOR;
+    ctx.strokeRect(bx, by, boxW, boxH);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(st.text, bx + padX, by + boxH / 2);
+  }
+  ctx.restore();
+}
+
+function redrawRedlineCanvas() {
+  if (!rlState.baseImage) return;
+  rlCtx.clearRect(0, 0, rlCanvas.width, rlCanvas.height);
+  rlCtx.drawImage(rlState.baseImage, 0, 0, rlCanvas.width, rlCanvas.height);
+  for (const st of rlState.strokes) {
+    drawStroke(rlCtx, st);
+  }
+  if (rlState.activeStroke) {
+    drawStroke(rlCtx, rlState.activeStroke);
+  }
+}
+
+rlCanvas.addEventListener('pointerdown', (evt) => {
+  if (!rlState.open || !rlState.baseImage) return;
+  evt.preventDefault();
+  const pt = getCanvasPoint(evt);
+
+  if (rlState.tool === 'text') {
+    const input = document.getElementById('calloutTextInput');
+    let label = input.value.trim();
+    if (!label) {
+      label = window.prompt('أدخل نص الملاحظة المعمارية (Callout):', 'تعديل مطلوب هنا');
+      if (!label || !label.trim()) return;
+      label = label.trim();
+      input.value = label;
+    }
+    rlState.strokes.push({
+      type: 'text',
+      x: pt.x,
+      y: pt.y,
+      text: label,
+      size: rlState.brushSize,
+      color: rlState.color
+    });
+    redrawRedlineCanvas();
+    return;
+  }
+
+  rlCanvas.setPointerCapture(evt.pointerId);
+  rlState.drawing = true;
+  if (rlState.tool === 'pen') {
+    rlState.activeStroke = {
+      type: 'pen',
+      points: [pt],
+      size: rlState.brushSize,
+      color: rlState.color
+    };
+  } else {
+    rlState.activeStroke = {
+      type: rlState.tool,
+      x1: pt.x,
+      y1: pt.y,
+      x2: pt.x,
+      y2: pt.y,
+      size: rlState.brushSize,
+      color: rlState.color
+    };
+  }
+  redrawRedlineCanvas();
+});
+
+rlCanvas.addEventListener('pointermove', (evt) => {
+  if (!rlState.drawing || !rlState.activeStroke) return;
+  evt.preventDefault();
+  const pt = getCanvasPoint(evt);
+  if (rlState.activeStroke.type === 'pen') {
+    rlState.activeStroke.points.push(pt);
+  } else {
+    rlState.activeStroke.x2 = pt.x;
+    rlState.activeStroke.y2 = pt.y;
+  }
+  redrawRedlineCanvas();
+});
+
+function finishStroke() {
+  if (!rlState.drawing || !rlState.activeStroke) return;
+  rlState.strokes.push(rlState.activeStroke);
+  rlState.activeStroke = null;
+  rlState.drawing = false;
+  redrawRedlineCanvas();
+}
+
+rlCanvas.addEventListener('pointerup', finishStroke);
+rlCanvas.addEventListener('pointercancel', finishStroke);
+
+function undoRedlineStroke() {
+  if (!rlState.strokes.length) return;
+  rlState.strokes.pop();
+  redrawRedlineCanvas();
+}
+
+function clearRedlineCanvas() {
+  rlState.strokes = [];
+  rlState.activeStroke = null;
+  redrawRedlineCanvas();
+}
+
+async function saveRedline() {
+  const p = document.getElementById('projectSelect').value;
+  if (!p || !rlState.baseImage) return;
+  const btn = document.getElementById('btnSaveRedline');
+  const status = document.getElementById('redlineStatus');
+  const comment = document.getElementById('redlineComment').value.trim();
+
+  btn.disabled = true;
+  status.textContent = '⏳ جاري حفظ التعديل الأحمر...';
+  try {
+    redrawRedlineCanvas();
+    const dataUrl = rlCanvas.toDataURL('image/png');
+    const res = await fetch('/api/save-redline', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        project: p,
+        image_data: dataUrl,
+        comment: comment,
+        source_image: rlState.sourceName
+      })
+    });
+    const data = await res.json();
+    if (!res.ok || data.status !== 'ok') {
+      throw new Error(data.error || ('HTTP ' + res.status));
+    }
+    status.textContent = `✅ تم الحفظ: ${data.filename} وتحديث architect_notes.md`;
+    document.getElementById('uploadStatus').textContent = `✅ تم حفظ التعديل الأحمر: 00_inbox/${data.filename}`;
+    await loadProject();
+  } catch (err) {
+    status.textContent = '❌ فشل الحفظ: ' + err.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+document.addEventListener('keydown', (evt) => {
+  if (!rlState.open) return;
+  if (evt.key === 'Escape') {
+    closeRedlineModal();
+  } else if ((evt.ctrlKey || evt.metaKey) && evt.key.toLowerCase() === 'z') {
+    if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+    evt.preventDefault();
+    undoRedlineStroke();
+  }
+});
 
 refreshProjects();
 searchVault();
