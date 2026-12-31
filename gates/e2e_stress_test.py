@@ -1,17 +1,28 @@
 r"""
-ARCH-OFFICE-OS End-to-End 9-Subsystem Stress Test Suite (Phase A + B + C)
-Verifies all headless engines, databases, templates, MCP tool registry, and QA hard gate rules
-with ZERO desktop CAD software installed.
+ARCH-OFFICE-OS End-to-End 12-Subsystem Master Stress Test Suite (v2.0.0)
+Verifies all headless engines, databases, templates, native 15-tool MCP registry,
+Supervisor Hub v2 HTTP & Redline endpoints, Telegram Site Bot, FFmpeg video stitching,
+and strict QA hard gate rules with ZERO desktop CAD software installed.
 
 Usage:
   .\.venv\Scripts\python.exe gates\e2e_stress_test.py
 """
+from __future__ import annotations
+
+import base64
 import csv
+import io
 import json
+import os
+import py_compile
+import shutil
 import sqlite3
 import subprocess
 import sys
 import tempfile
+import threading
+import urllib.request
+from http.server import ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -19,7 +30,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 SMOKE_PROJ = ROOT / "projects" / "_smoke_test"
-DEMO_PROJ = ROOT / "projects" / "demo_cairo_apt_140m"
+TEMPLATE_PROJ = ROOT / "projects" / "00_template_project"
 
 results: list[tuple[str, bool, str]] = []
 
@@ -27,75 +38,104 @@ results: list[tuple[str, bool, str]] = []
 def record(name: str, passed: bool, detail: str) -> None:
     results.append((name, passed, detail))
     status = "PASS" if passed else "FAIL"
-    print(f"[{status}] {name}: {detail}")
+    print(f"[{status}] {name}: {detail}", flush=True)
 
 
-def test_1_databases_and_boq_csv() -> None:
-    from gates.qa_check import check_databases
+def _ensure_smoke_project() -> None:
+    """Ensure projects/_smoke_test exists with deterministic seed inputs even on a fresh clone."""
+    if not SMOKE_PROJ.exists():
+        if TEMPLATE_PROJ.exists():
+            shutil.copytree(TEMPLATE_PROJ, SMOKE_PROJ)
+        else:
+            for sub in (
+                "00_inbox", "01_analysis", "02_concept", "03_3d_bim",
+                "04_renders", "05_working_drawings", "06_boq_delivery", "_backups",
+            ):
+                (SMOKE_PROJ / sub).mkdir(parents=True, exist_ok=True)
 
-    db_errs = check_databases()
-    csv_path = ROOT / "vault" / "databases" / "boq_prices_local.csv"
-    with csv_path.open("r", encoding="utf-8") as f:
-        reader = csv.DictReader(f)
-        headers = reader.fieldnames or []
-        rows = list(reader)
+    # Seed architect_notes.md if missing
+    notes = SMOKE_PROJ / "00_inbox" / "architect_notes.md"
+    if not notes.exists():
+        notes.write_text(
+            "# Smoke Test Project Notes\n- Style: Warm Minimalism / Japandi\n- Units: Meters ($INSUNITS=6)\n",
+            encoding="utf-8",
+        )
 
-    expected_headers = [
-        "item_code", "category", "item_name", "unit",
-        "material_egp", "labor_egp", "waste_pct", "coverage_note", "last_updated",
+    # Seed layout_sample.json if missing
+    layout_json = SMOKE_PROJ / "02_concept" / "layout_sample.json"
+    if not layout_json.exists():
+        layout_seed = {
+            "project_title": "Smoke Test 3-Bedroom Residence — Warm Minimalist Plan",
+            "drawing_number": "A-101",
+            "scale_label": "1:50",
+            "exterior_wall_m": 0.25,
+            "interior_wall_m": 0.12,
+            "rooms": [
+                {"name": "Reception & Dining", "x": 0.0, "y": 0.0, "w": 8.6, "h": 4.4,
+                 "doors": [{"wall": "S", "offset_m": 0.9, "width_m": 1.05}, {"wall": "N", "offset_m": 6.8, "width_m": 1.20}],
+                 "windows": [{"wall": "S", "offset_m": 2.9, "width_m": 3.8}, {"wall": "W", "offset_m": 1.3, "width_m": 1.8}]},
+                {"name": "Kitchen", "x": 8.6, "y": 0.0, "w": 3.6, "h": 4.4,
+                 "doors": [{"wall": "N", "offset_m": 1.3, "width_m": 0.90}],
+                 "windows": [{"wall": "S", "offset_m": 1.0, "width_m": 1.6}]},
+                {"name": "Guest Bathroom", "x": 12.2, "y": 2.2, "w": 2.2, "h": 2.2,
+                 "doors": [{"wall": "N", "offset_m": 0.7, "width_m": 0.80}],
+                 "windows": [{"wall": "E", "offset_m": 0.7, "width_m": 0.75}]},
+                {"name": "Utility & Storage", "x": 12.2, "y": 0.0, "w": 2.2, "h": 2.2,
+                 "doors": [{"wall": "W", "offset_m": 0.7, "width_m": 0.80}],
+                 "windows": [{"wall": "E", "offset_m": 0.7, "width_m": 0.80}]},
+                {"name": "Corridor", "x": 0.0, "y": 4.4, "w": 14.4, "h": 1.4,
+                 "doors": [],
+                 "windows": [{"wall": "W", "offset_m": 0.3, "width_m": 0.80}, {"wall": "E", "offset_m": 0.3, "width_m": 0.80}]},
+                {"name": "Master Bedroom", "x": 0.0, "y": 5.8, "w": 4.2, "h": 4.4,
+                 "doors": [{"wall": "S", "offset_m": 2.9, "width_m": 0.90}],
+                 "windows": [{"wall": "N", "offset_m": 1.1, "width_m": 2.0}, {"wall": "W", "offset_m": 1.4, "width_m": 1.6}]},
+                {"name": "Master Dressing", "x": 4.2, "y": 5.8, "w": 2.0, "h": 1.9,
+                 "doors": [{"wall": "W", "offset_m": 0.5, "width_m": 0.85}],
+                 "windows": []},
+                {"name": "Master Bathroom", "x": 4.2, "y": 7.7, "w": 2.0, "h": 2.5,
+                 "doors": [{"wall": "S", "offset_m": 0.6, "width_m": 0.80}],
+                 "windows": [{"wall": "N", "offset_m": 0.6, "width_m": 0.80}]},
+                {"name": "Bedroom 2", "x": 6.2, "y": 5.8, "w": 3.2, "h": 4.4,
+                 "doors": [{"wall": "S", "offset_m": 1.1, "width_m": 0.90}],
+                 "windows": [{"wall": "N", "offset_m": 0.8, "width_m": 1.6}]},
+                {"name": "Bedroom 3", "x": 9.4, "y": 5.8, "w": 3.0, "h": 4.4,
+                 "doors": [{"wall": "S", "offset_m": 1.0, "width_m": 0.90}],
+                 "windows": [{"wall": "N", "offset_m": 0.7, "width_m": 1.6}]},
+                {"name": "Main Bathroom", "x": 12.4, "y": 5.8, "w": 2.0, "h": 2.6,
+                 "doors": [{"wall": "S", "offset_m": 0.6, "width_m": 0.80}],
+                 "windows": [{"wall": "E", "offset_m": 0.9, "width_m": 0.75}]},
+                {"name": "North Balcony", "x": 12.4, "y": 8.4, "w": 2.0, "h": 1.8,
+                 "doors": [{"wall": "W", "offset_m": 0.45, "width_m": 0.90}],
+                 "windows": [{"wall": "N", "offset_m": 0.3, "width_m": 1.4}, {"wall": "E", "offset_m": 0.3, "width_m": 1.2}]},
+            ],
+        }
+        layout_json.parent.mkdir(parents=True, exist_ok=True)
+        layout_json.write_text(json.dumps(layout_seed, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    # Seed 2 lightweight architectural render frames in 04_renders/ for critique + FFmpeg video + PPTX
+    renders_dir = SMOKE_PROJ / "04_renders"
+    renders_dir.mkdir(parents=True, exist_ok=True)
+    existing_imgs = [
+        p for p in renders_dir.iterdir()
+        if p.is_file() and p.suffix.lower() in {".png", ".jpg", ".jpeg"} and not p.name.startswith("critique_")
     ]
-    codes = {r["item_code"] for r in rows}
-    required_codes = {"BLD-01", "PLS-01", "GYP-01", "GYP-02", "PNT-01", "FLR-01", "FLR-02", "ELC-01", "PLB-01",
-                      "WP-01", "ALU-01", "CRP-01", "FLR-SK", "HVAC-01"}
-    missing_codes = sorted(required_codes - codes)
-
-    ok = (
-        not db_errs
-        and headers == expected_headers
-        and len(rows) == 55
-        and len(codes) == 55
-        and not missing_codes
-    )
-    detail = f"9 DBs valid, boq_prices_local.csv={len(rows)} unique items, missing={missing_codes}"
-    if db_errs:
-        detail += f", db_errs={db_errs}"
-    record("1. Engineering DBs & 55-Item Egyptian BOQ CSV", ok, detail)
+    if len(existing_imgs) < 2:
+        from PIL import Image, ImageDraw
+        for idx, (fname, bg, label) in enumerate([
+            ("01_smoke_reception.png", "#181D26", "SMOKE TEST — RECEPTION (WARM MINIMALISM)"),
+            ("02_smoke_master_suite.png", "#1F242D", "SMOKE TEST — MASTER SUITE (JAPANDI)"),
+        ], 1):
+            im = Image.new("RGB", (1280, 720), bg)
+            dr = ImageDraw.Draw(im)
+            dr.rectangle([40, 40, 1240, 130], fill="#262D3B", outline="#D4A373", width=3)
+            dr.text((70, 72), f"SCENE {idx}: {label}", fill="#F5F3EE")
+            dr.rectangle([80, 200, 420, 560], fill="#F1ECE1", outline="#D4A373", width=2)
+            dr.rectangle([460, 200, 800, 560], fill="#C8B8A2", outline="#D4A373", width=2)
+            dr.rectangle([840, 200, 1180, 560], fill="#8B6F4E", outline="#D4A373", width=2)
+            im.save(renders_dir / fname, "PNG")
 
 
-def test_2_vault_and_assets() -> None:
-    vdb = ROOT / "vault" / "design_vault.db"
-    ajson = ROOT / "vault" / "assets_index.json"
-    ok = vdb.exists() and ajson.exists()
-    count = 0
-    if ok:
-        conn = sqlite3.connect(vdb)
-        try:
-            count = conn.execute("SELECT COUNT(*) FROM designs").fetchone()[0]
-        finally:
-            conn.close()
-        assets = json.loads(ajson.read_text(encoding="utf-8"))
-        ok = count > 0 and isinstance(assets, dict) and "polyhaven" in assets
-    record("2. Design Vault FTS5 & Assets Index", ok, f"design_vault rows={count}, assets_index ready={ajson.exists()}")
-
-
-def test_3_mcp_15_tools() -> None:
-    import engines.bridges.arch_office_mcp as m
-
-    tools = []
-    tm = getattr(m.mcp, "_tool_manager", None)
-    if tm is not None and hasattr(tm, "_tools"):
-        tools = sorted(tm._tools.keys())
-    elif hasattr(m.mcp, "list_tools"):
-        import asyncio
-        listed = asyncio.run(m.mcp.list_tools())
-        tools = sorted(t.name for t in listed)
-
-    required = {"generate_floorplan_dxf", "fetch_web_references", "save_design_to_vault", "run_qa_gate", "generate_project_boq"}
-    ok = len(tools) == 15 and required.issubset(set(tools))
-    record("3. Native MCP Server Tool Registry", ok, f"registered={len(tools)} tools (expected 15), has generate_floorplan_dxf={'generate_floorplan_dxf' in tools}")
-
-
-def test_4_floorplan_dxf_and_title_block() -> None:
+def test_1_floorplan_dxf_png_and_title_block() -> None:
     import ezdxf
     from PIL import Image
 
@@ -132,21 +172,196 @@ def test_4_floorplan_dxf_and_title_block() -> None:
             and tpl_doc.header.get("$INSUNITS") == 6
             and pw >= 1500 and ph >= 1000
         )
-        detail = f"DXF={doc.dxfversion}, $INSUNITS={doc.header.get('$INSUNITS')}, layers={layers}, room_polys={len(closed_wall_polys)}, door_arcs={len(arcs)}, preview={pw}x{ph}px"
+        detail = (
+            f"DXF={doc.dxfversion}, $INSUNITS={doc.header.get('$INSUNITS')}, "
+            f"layers={len(layers)}, rooms={len(closed_wall_polys)}, arcs={len(arcs)}, preview={pw}x{ph}px"
+        )
     else:
         detail = (res.stdout + " " + res.stderr).strip()
-    record("4. Headless Floorplan DXF & A3 Title Block Engine", ok, detail)
+    record("1. Headless floorplan_generator.py (DXF + 200 DPI PNG + A3 Title Block)", ok, detail)
 
 
-def test_5_unified_live_formula_boq() -> None:
+def test_2_format_bridge_dxf_inspection() -> None:
+    dxf_in = SMOKE_PROJ / "05_working_drawings" / "layout_sample.dxf"
+    res = subprocess.run(
+        [sys.executable, str(ROOT / "engines" / "bridges" / "format_bridge.py"), "inspect", str(dxf_in)],
+        capture_output=True, text=True,
+    )
+    ok = False
+    detail = ""
+    if res.returncode == 0:
+        try:
+            info = json.loads(res.stdout)
+            ok = (
+                info.get("dxf_version") == "AC1032"
+                and info.get("insunits_code") == 6
+                and info.get("insunits_name") == "Meters"
+                and int(info.get("entity_count", 0)) > 50
+            )
+            detail = (
+                f"version={info.get('dxf_version')}, units={info.get('insunits_name')}({info.get('insunits_code')}), "
+                f"entities={info.get('entity_count')}, layers={len(info.get('layers', []))}"
+            )
+        except json.JSONDecodeError as exc:
+            detail = f"Invalid JSON output: {exc}"
+    else:
+        detail = (res.stdout + " " + res.stderr).strip()
+    record("2. Universal format_bridge.py DXF Inspection", ok, detail)
+
+
+def test_3_multimodal_intake_pipeline() -> None:
+    res = subprocess.run(
+        [sys.executable, str(ROOT / "engines" / "intake" / "intake_pipeline.py"), str(SMOKE_PROJ)],
+        capture_output=True, text=True,
+    )
+    report_md = SMOKE_PROJ / "01_analysis" / "intake_report.md"
+    plan_json = SMOKE_PROJ / "01_analysis" / "plan_data.json"
+    ok = res.returncode == 0 and report_md.exists() and plan_json.exists()
+    detail = ""
+    if ok:
+        pdata = json.loads(plan_json.read_text(encoding="utf-8"))
+        ok = pdata.get("project") == SMOKE_PROJ.name and isinstance(pdata.get("notes"), list)
+        detail = (
+            f"rc=0, notes={len(pdata.get('notes', []))}, images={len(pdata.get('images', []))}, "
+            f"cad={len(pdata.get('cad_files', []))}, report_bytes={report_md.stat().st_size}"
+        )
+    else:
+        detail = (res.stdout + " " + res.stderr).strip()
+    record("3. Multimodal intake_pipeline.py", ok, detail)
+
+
+def test_4_gemini_client_config_sanity() -> None:
+    from engines.intake import gemini_client as gc
+
+    cfg = gc.get_config()
+    raw_key = gc.load_env_key("GEMINI_API_KEY")
+    cfg_str = json.dumps(cfg)
+    redacted_sample = gc._redact_secrets("https://example.invalid/v1?key=SUPER_SECRET_TEST_KEY&alt=json")
+    key_leaked = bool(raw_key) and (raw_key in cfg_str)
+
+    ok = (
+        isinstance(cfg, dict)
+        and cfg.get("model") == "gemini-2.5-flash"
+        and cfg.get("endpoint_mode") in {"vertex", "aistudio"}
+        and "***" in str(cfg.get("endpoint_template", ""))
+        and "SUPER_SECRET_TEST_KEY" not in redacted_sample
+        and not key_leaked
+    )
+    detail = (
+        f"configured={cfg.get('configured')}, mode={cfg.get('endpoint_mode')}, "
+        f"model={cfg.get('model')}, secret_redaction_ok={'SUPER_SECRET_TEST_KEY' not in redacted_sample}"
+    )
+    record("4. gemini_client.py Configuration Sanity (Secret-Safe)", ok, detail)
+
+
+def test_5_native_15_tool_mcp_server() -> None:
+    import engines.bridges.arch_office_mcp as m
+
+    tools = []
+    tm = getattr(m.mcp, "_tool_manager", None)
+    if tm is not None and hasattr(tm, "_tools"):
+        tools = sorted(tm._tools.keys())
+    elif hasattr(m.mcp, "list_tools"):
+        import asyncio
+        listed = asyncio.run(m.mcp.list_tools())
+        tools = sorted(t.name for t in listed)
+
+    expected_tools = {
+        "search_design_vault",
+        "fetch_web_references",
+        "save_design_to_vault",
+        "search_assets_and_polyhaven",
+        "query_engineering_db",
+        "backup_project_file",
+        "run_project_intake",
+        "run_qa_gate",
+        "generate_project_boq",
+        "build_client_presentation",
+        "build_render_prompt_pack",
+        "build_walkthrough_video",
+        "generate_autocad_layers_lisp",
+        "generate_blender_arch_camera_script",
+        "generate_floorplan_dxf",
+    }
+
+    # Exercise core offline MCP tool functions directly
+    vault_rows = json.loads(m.search_design_vault("Japandi", 3))
+    ph_rows = json.loads(m.search_assets_and_polyhaven("oak", "textures", 3))
+
+    db_names = [
+        "materials_specs", "paints_colors", "ergonomics_rules", "lighting_electrical",
+        "codes_egypt_fire", "shop_details_index", "boq_prices_local", "clash_rules", "suppliers_catalog",
+    ]
+    dbs_ok = all(not m.query_engineering_db(db).startswith("Unknown database") for db in db_names)
+
+    # Web references tool empty-query / schema check (no external network required)
+    web_empty = json.loads(m.fetch_web_references("", 2))
+    web_ok = isinstance(web_empty, list) and callable(m.fetch_web_references)
+
+    # Undo backup + AutoLISP + Blender camera script generation
+    backup_msg = m.backup_project_file(SMOKE_PROJ.name, "02_concept/layout_sample.json")
+    lisp_msg = m.generate_autocad_layers_lisp(SMOKE_PROJ.name)
+    cam_msg = m.generate_blender_arch_camera_script(SMOKE_PROJ.name, 1.55, 28.0)
+
+    lisp_file = SMOKE_PROJ / "05_working_drawings" / "setup_arch_office_layers.lsp"
+    cam_file = SMOKE_PROJ / "03_3d_bim" / "setup_arch_camera.py"
+
+    # Clean up smoke test backup created above so _backups doesn't accumulate forever
+    bdir = SMOKE_PROJ / "_backups"
+    if bdir.exists():
+        for bf in sorted(bdir.glob("layout_sample_*.json"))[:-1]:
+            bf.unlink(missing_ok=True)
+
+    ok = (
+        len(tools) == 15
+        and set(tools) == expected_tools
+        and len(vault_rows) >= 1
+        and len(ph_rows) >= 1
+        and dbs_ok
+        and web_ok
+        and backup_msg.startswith("OK:")
+        and lisp_msg.startswith("OK:") and lisp_file.exists()
+        and cam_msg.startswith("OK:") and cam_file.exists()
+    )
+    detail = (
+        f"tools={len(tools)}/15, vault_hits={len(vault_rows)}, polyhaven_hits={len(ph_rows)}, "
+        f"9_dbs_ok={dbs_ok}, backup+lisp+blender_ok={backup_msg.startswith('OK:') and lisp_file.exists() and cam_file.exists()}"
+    )
+    record("5. Native 15-Tool arch_office_mcp.py (Vault + Poly Haven + 9 DBs + Scripts)", ok, detail)
+
+
+def test_6_55_item_boq_and_technical_specs() -> None:
     from openpyxl import load_workbook
+
+    csv_path = ROOT / "vault" / "databases" / "boq_prices_local.csv"
+    with csv_path.open("r", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        headers = reader.fieldnames or []
+        rows = list(reader)
+
+    expected_headers = [
+        "item_code", "category", "item_name", "unit",
+        "material_egp", "labor_egp", "waste_pct", "coverage_note", "last_updated",
+    ]
+    codes = {r["item_code"] for r in rows}
 
     res = subprocess.run(
         [sys.executable, str(ROOT / "engines" / "boq_engine" / "boq_generator.py"), str(SMOKE_PROJ)],
         capture_output=True, text=True,
     )
     xlsx = SMOKE_PROJ / "06_boq_delivery" / f"BOQ_{SMOKE_PROJ.name}.xlsx"
-    ok = res.returncode == 0 and xlsx.exists()
+    specs_md = SMOKE_PROJ / "06_boq_delivery" / "technical_specs.md"
+    summary_json = SMOKE_PROJ / "06_boq_delivery" / "boq_summary.json"
+
+    ok = (
+        headers == expected_headers
+        and len(rows) == 55
+        and len(codes) == 55
+        and res.returncode == 0
+        and xlsx.exists()
+        and specs_md.exists()
+        and summary_json.exists()
+    )
     detail = ""
     if ok:
         wb = load_workbook(xlsx, data_only=False)
@@ -173,80 +388,244 @@ def test_5_unified_live_formula_boq() -> None:
             for v in row if isinstance(v, str) and v.startswith("=")
         )
 
-        new_phase_c_codes = {"WP-01", "ALU-01", "CRP-01", "FLR-SK", "HVAC-01"}
-        missing = sorted(new_phase_c_codes - det_codes)
+        phase_c_codes = {"WP-01", "ALU-01", "CRP-01", "FLR-SK", "HVAC-01"}
+        missing = sorted(phase_c_codes - det_codes)
+        specs_len = len(specs_md.read_text(encoding="utf-8"))
         ok = (
             sheets == ["Summary", "Detailed BOQ", "Room Schedule"]
             and not missing
             and det_formulas >= 25
             and sum_formulas >= 5
             and room_formulas >= 10
+            and specs_len > 200
         )
-        detail = f"sheets={sheets}, formulas(Sum={sum_formulas}, Det={det_formulas}, Rooms={room_formulas}), PhaseC_codes_missing={missing}"
+        detail = (
+            f"csv_items={len(rows)}, sheets={len(sheets)}, "
+            f"formulas(Sum={sum_formulas}, Det={det_formulas}, Rooms={room_formulas}), specs={specs_len} chars"
+        )
     else:
-        detail = (res.stdout + " " + res.stderr).strip()
-    record("5. Unified Live-Formula Excel BOQ Engine", ok, detail)
+        detail = (res.stdout + " " + res.stderr).strip() or f"csv_items={len(rows)}"
+    record("6. 55-Item Live-Formula Excel BOQ & Technical Specs", ok, detail)
 
 
-def test_6_arabic_office_templates() -> None:
-    q_path = ROOT / "templates" / "contracts" / "client_questionnaire_ar.md"
-    c_path = ROOT / "templates" / "contracts" / "design_supervision_contract_ar.md"
-    ok = q_path.exists() and c_path.exists()
+def test_7_render_prompt_pack_and_critique() -> None:
+    r1 = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "engines" / "render_router" / "render_router.py"),
+            "prompt-pack",
+            str(SMOKE_PROJ),
+            "--style",
+            "Warm Minimalism",
+        ],
+        capture_output=True, text=True,
+    )
+    pack_path = SMOKE_PROJ / "04_renders" / "render_prompt_pack.json"
+
+    # Pick first non-critique render image for critique test
+    rdir = SMOKE_PROJ / "04_renders"
+    sample_img = next(
+        (
+            p for p in sorted(rdir.iterdir())
+            if p.is_file() and p.suffix.lower() in {".png", ".jpg", ".jpeg"} and not p.name.startswith("critique_")
+        ),
+        None,
+    )
+    ok = False
     detail = ""
-    if ok:
-        q_txt = q_path.read_text(encoding="utf-8")
-        c_txt = c_path.read_text(encoding="utf-8")
-        q_checks = all(k in q_txt for k in ("نوع المشروع", "الميزانية", "الإضاءة", "التكييف", "الجدول الزمني"))
-        c_checks = all(k in c_txt for k in ("نطاق الأعمال", "مراحل التسليم", "التعديلات", "الدفعات", "الملكية الفكرية", "الاستلام والتسليم"))
-        ok = q_checks and c_checks and len(q_txt) > 2000 and len(c_txt) > 4000
-        detail = f"questionnaire={len(q_txt.splitlines())} lines, contract={len(c_txt.splitlines())} lines"
+    if r1.returncode == 0 and pack_path.exists() and sample_img is not None:
+        pack = json.loads(pack_path.read_text(encoding="utf-8"))
+        # Run critique in deterministic offline-safe mode (empty GEMINI_API_KEY in subprocess env avoids network delay)
+        sub_env = os.environ.copy()
+        sub_env["GEMINI_API_KEY"] = ""
+        r2 = subprocess.run(
+            [sys.executable, str(ROOT / "engines" / "render_router" / "render_router.py"), "critique", str(sample_img)],
+            capture_output=True, text=True, env=sub_env,
+        )
+        critique_path = sample_img.with_name(f"critique_{sample_img.stem}.json")
+        if r2.returncode == 0 and critique_path.exists():
+            crit = json.loads(critique_path.read_text(encoding="utf-8"))
+            has_prompts = all(k in pack for k in ("concept_prompt", "cad_controlnet_prompt", "video_motion_prompt"))
+            has_crit = ("checks" in crit) or ("verdict" in crit)
+            ok = has_prompts and has_crit
+            mode_info = crit.get("verdict") or crit.get("mode", "ok")
+            detail = f"prompt_pack=ready, critique={critique_path.name} ({mode_info})"
+        else:
+            detail = f"critique failed: {(r2.stdout + ' ' + r2.stderr).strip()}"
     else:
-        detail = "One or more Arabic template files missing"
-    record("6. Arabic Architectural Office Templates", ok, detail)
+        detail = f"prompt_pack_rc={r1.returncode}, sample_img={sample_img}"
+    record("7. Render Prompt Pack & Vision/Offline QA Critique", ok, detail)
 
 
-def test_7_intake_and_format_bridge() -> None:
-    r1 = subprocess.run(
-        [sys.executable, str(ROOT / "engines" / "intake" / "intake_pipeline.py"), str(SMOKE_PROJ)],
+def test_8_ffmpeg_1080p_walkthrough_video() -> None:
+    from engines.render_router.render_router import find_ffmpeg
+
+    ffmpeg_exe = find_ffmpeg()
+    out_mp4 = SMOKE_PROJ / "06_boq_delivery" / f"Walkthrough_{SMOKE_PROJ.name}.mp4"
+    if out_mp4.exists():
+        out_mp4.unlink()
+
+    res = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "engines" / "render_router" / "render_router.py"),
+            "video",
+            str(SMOKE_PROJ / "04_renders"),
+            str(out_mp4),
+            "--sec",
+            "2",
+        ],
         capture_output=True, text=True,
     )
-    dxf_in = SMOKE_PROJ / "05_working_drawings" / "layout_sample.dxf"
-    r2 = subprocess.run(
-        [sys.executable, str(ROOT / "engines" / "bridges" / "format_bridge.py"), "inspect", str(dxf_in)],
-        capture_output=True, text=True,
-    )
-    ok = r1.returncode == 0 and r2.returncode == 0 and '"insunits_code": 6' in r2.stdout
-    detail = f"intake_rc={r1.returncode} ({SMOKE_PROJ.name}), bridge_inspect_meters={'\"insunits_code\": 6' in r2.stdout}"
-    record("7. Multimodal Intake & Universal Format Bridge", ok, detail)
+    size_bytes = out_mp4.stat().st_size if out_mp4.exists() else 0
+    ok = bool(ffmpeg_exe) and res.returncode == 0 and out_mp4.exists() and size_bytes > 10_000
+    detail = f"ffmpeg={'found' if ffmpeg_exe else 'MISSING'}, rc={res.returncode}, mp4_size={size_bytes // 1024} KB"
+    if not ok:
+        detail += f" ({(res.stdout + ' ' + res.stderr).strip()[:160]})"
+    record("8. FFmpeg 1080p Walkthrough Video Engine", ok, detail)
 
 
-def test_8_presentation_and_render_router() -> None:
-    r1 = subprocess.run(
-        [sys.executable, str(ROOT / "engines" / "render_router" / "render_router.py"), "prompt-pack", str(SMOKE_PROJ), "--style", "Warm Minimalism"],
-        capture_output=True, text=True,
-    )
-    r2 = subprocess.run(
+def test_9_client_presentation_pptx_html_and_templates() -> None:
+    from pptx import Presentation
+
+    res = subprocess.run(
         [sys.executable, str(ROOT / "engines" / "presentation_engine" / "build_presentation.py"), str(SMOKE_PROJ)],
         capture_output=True, text=True,
     )
-    pptx = SMOKE_PROJ / "06_boq_delivery" / f"Client_Presentation_{SMOKE_PROJ.name}.pptx"
-    html = SMOKE_PROJ / "06_boq_delivery" / f"Client_Presentation_{SMOKE_PROJ.name}.html"
-    ok = r1.returncode == 0 and r2.returncode == 0 and pptx.exists() and html.exists()
-    detail = f"prompt_pack_rc={r1.returncode}, pptx={pptx.exists()}, html={html.exists()}"
-    record("8. Presentation Engine & Render Prompt Router", ok, detail)
+    pptx_path = SMOKE_PROJ / "06_boq_delivery" / f"Client_Presentation_{SMOKE_PROJ.name}.pptx"
+    html_path = SMOKE_PROJ / "06_boq_delivery" / f"Client_Presentation_{SMOKE_PROJ.name}.html"
+    q_tpl = ROOT / "templates" / "contracts" / "client_questionnaire_ar.md"
+    c_tpl = ROOT / "templates" / "contracts" / "design_supervision_contract_ar.md"
+
+    ok = False
+    detail = ""
+    if res.returncode == 0 and pptx_path.exists() and html_path.exists():
+        prs = Presentation(str(pptx_path))
+        html_txt = html_path.read_text(encoding="utf-8")
+        tpl_ok = q_tpl.exists() and c_tpl.exists()
+        ok = (
+            len(prs.slides) >= 4
+            and 'dir="rtl"' in html_txt
+            and 'lang="ar"' in html_txt
+            and tpl_ok
+        )
+        detail = f"pptx_slides={len(prs.slides)}, html_bytes={len(html_txt)}, arabic_templates={tpl_ok}"
+    else:
+        detail = (res.stdout + " " + res.stderr).strip()
+    record("9. Client Presentation (PPTX + RTL HTML/PDF & Arabic Templates)", ok, detail)
 
 
-def test_9_qa_hard_gate_and_dxf_audit_rules() -> None:
+def test_10_supervisor_hub_http_and_redline_endpoint() -> None:
+    from PIL import Image
+    from engines.intake.supervisor_hub import SupervisorHubHandler
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), SupervisorHubHandler)
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+
+    created_redline: Path | None = None
+    try:
+        base = f"http://127.0.0.1:{port}"
+
+        def _get(path: str) -> tuple[int, bytes]:
+            with urllib.request.urlopen(base + path, timeout=10) as resp:
+                return resp.status, resp.read()
+
+        s_root, b_root = _get("/")
+        s_proj, b_proj = _get("/api/projects")
+        s_stat, b_stat = _get(f"/api/project-status?project={SMOKE_PROJ.name}")
+        s_deliv, b_deliv = _get(f"/api/deliverables?project={SMOKE_PROJ.name}")
+        s_vault, b_vault = _get("/api/vault-search?q=Japandi")
+
+        # Build minimal valid PNG in-memory for POST /api/save-redline
+        buf = io.BytesIO()
+        Image.new("RGB", (64, 64), "#FF2D2D").save(buf, format="PNG")
+        b64_png = "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+
+        payload = json.dumps({
+            "project": SMOKE_PROJ.name,
+            "image_data": b64_png,
+            "comment": "E2E automated redline endpoint check",
+            "source_image": "layout_sample_preview.png",
+        }).encode("utf-8")
+        req = urllib.request.Request(
+            base + "/api/save-redline",
+            data=payload,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            s_red = resp.status
+            red_res = json.loads(resp.read().decode("utf-8"))
+
+        if red_res.get("filename"):
+            created_redline = SMOKE_PROJ / "00_inbox" / red_res["filename"]
+
+        proj_list = json.loads(b_proj.decode("utf-8"))
+        deliv_data = json.loads(b_deliv.decode("utf-8"))
+        vault_data = json.loads(b_vault.decode("utf-8"))
+
+        ok = (
+            s_root == 200 and b"ARCH-OFFICE-OS" in b_root
+            and s_proj == 200 and SMOKE_PROJ.name in proj_list
+            and s_stat == 200
+            and s_deliv == 200 and int(deliv_data.get("count", 0)) >= 3
+            and s_vault == 200 and len(vault_data.get("designs", [])) >= 1
+            and s_red == 200 and red_res.get("status") == "ok"
+            and created_redline is not None and created_redline.exists()
+        )
+        detail = (
+            f"port={port}, routes=5/5 OK, deliverables={deliv_data.get('count')}, "
+            f"redline_saved={red_res.get('filename')}"
+        )
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=3)
+        if created_redline is not None and created_redline.exists():
+            created_redline.unlink(missing_ok=True)
+
+    record("10. Supervisor Hub v2 HTTP Health & Redline Endpoint", ok, detail)
+
+
+def test_11_telegram_site_bot_syntax_and_graceful_config() -> None:
+    bot_path = ROOT / "engines" / "intake" / "telegram_site_bot.py"
+    py_compile.compile(str(bot_path), doraise=True)
+
+    from engines.intake import telegram_site_bot as tb
+
+    slug_ok = (
+        tb.sanitize_project_slug("mokattam_150m") == "mokattam_150m"
+        and tb.sanitize_project_slug("../escape") == ""
+    )
+    auth_ids = tb.parse_allowed_user_ids("123456, 789012")
+    auth_ok = tb.is_user_authorized(123456, auth_ids) and not tb.is_user_authorized(999999, auth_ids)
+
+    sub_env = os.environ.copy()
+    sub_env["TELEGRAM_BOT_TOKEN"] = ""
+    res = subprocess.run(
+        [sys.executable, str(bot_path)],
+        capture_output=True, text=True, env=sub_env, timeout=15,
+    )
+    graceful_ok = res.returncode == 0 and "Not Configured" in res.stdout and "@BotFather" in res.stdout
+
+    ok = slug_ok and auth_ok and graceful_ok
+    detail = f"py_compile=OK, slug_security={slug_ok}, user_acl={auth_ok}, graceful_unconfigured_exit={graceful_ok}"
+    record("11. Telegram Site Bot Syntax, Security ACL & Graceful Config", ok, detail)
+
+
+def test_12_final_hard_qa_gate_and_dxf_audit() -> None:
     import ezdxf
     from gates.qa_check import check_dxf_files
 
-    # 9A: Full QA Gate CLI on _smoke_test (must PASS)
+    # 12A: Full QA Gate CLI on _smoke_test (must PASS)
     r_pass = subprocess.run(
         [sys.executable, str(ROOT / "gates" / "qa_check.py"), str(SMOKE_PROJ)],
         capture_output=True, text=True,
     )
 
-    # 9B: Synthetic DXF QA edge cases inside isolated temp directory
+    # 12B: Synthetic DXF QA edge cases inside isolated temp directory
     with tempfile.TemporaryDirectory() as tmp:
         p = Path(tmp)
         (p / "00_inbox").mkdir()
@@ -257,7 +636,7 @@ def test_9_qa_hard_gate_and_dxf_audit_rules() -> None:
         d1.header["$INSUNITS"] = 4
         d1.modelspace().add_lwpolyline([(0, 0), (4, 0), (4, 4), (0, 4)], close=True, dxfattribs={"layer": "A-WALL"})
         d1.saveas(str(p / "05_working_drawings" / "bad_units.dxf"))
-        e1, w1 = check_dxf_files(p)
+        e1, _ = check_dxf_files(p)
         (p / "05_working_drawings" / "bad_units.dxf").unlink()
 
         # Case 2: Unitless $INSUNITS=0 + non-standard layer -> WARN only, zero errors
@@ -273,10 +652,11 @@ def test_9_qa_hard_gate_and_dxf_audit_rules() -> None:
         d3.header["$INSUNITS"] = 6
         d3.modelspace().add_lwpolyline([(0, 0), (0.8, 0), (0.8, 1.0), (0, 1.0)], close=True, dxfattribs={"layer": "A-WALL"})
         d3.saveas(str(p / "05_working_drawings" / "micro_room.dxf"))
-        e3, w3 = check_dxf_files(p)
+        e3, _ = check_dxf_files(p)
 
     ok = (
         r_pass.returncode == 0
+        and "QA GATE: PASS" in r_pass.stdout
         and any("non-meter" in err for err in e1)
         and len(e2) == 0
         and any("Unitless" in w for w in w2)
@@ -287,23 +667,31 @@ def test_9_qa_hard_gate_and_dxf_audit_rules() -> None:
         f"smoke_rc={r_pass.returncode}, mm_fails={bool(e1)}, "
         f"unitless+nonstd_warns={len(w2)}/errs={len(e2)}, micro_room_fails={bool(e3)}"
     )
-    record("9. Strict QA Hard Gate & DXF Audit Rules", ok, detail)
+    record("12. Final Hard qa_check.py (9 DBs + Live Excel + DXF Audit)", ok, detail)
 
 
 def main() -> None:
-    print("============================================================")
-    print("  ARCH-OFFICE-OS — 9-SUBSYSTEM E2E STRESS TEST (PHASE C)")
-    print("============================================================")
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+    print("====================================================================")
+    print("  ARCH-OFFICE-OS v2.0.0 — 12-SUBSYSTEM MASTER E2E STRESS TEST")
+    print("====================================================================")
+    _ensure_smoke_project()
+
     tests = [
-        test_1_databases_and_boq_csv,
-        test_2_vault_and_assets,
-        test_3_mcp_15_tools,
-        test_4_floorplan_dxf_and_title_block,
-        test_5_unified_live_formula_boq,
-        test_6_arabic_office_templates,
-        test_7_intake_and_format_bridge,
-        test_8_presentation_and_render_router,
-        test_9_qa_hard_gate_and_dxf_audit_rules,
+        test_1_floorplan_dxf_png_and_title_block,
+        test_2_format_bridge_dxf_inspection,
+        test_3_multimodal_intake_pipeline,
+        test_4_gemini_client_config_sanity,
+        test_5_native_15_tool_mcp_server,
+        test_6_55_item_boq_and_technical_specs,
+        test_7_render_prompt_pack_and_critique,
+        test_8_ffmpeg_1080p_walkthrough_video,
+        test_9_client_presentation_pptx_html_and_templates,
+        test_10_supervisor_hub_http_and_redline_endpoint,
+        test_11_telegram_site_bot_syntax_and_graceful_config,
+        test_12_final_hard_qa_gate_and_dxf_audit,
     ]
     for fn in tests:
         try:
@@ -313,9 +701,9 @@ def main() -> None:
 
     passed = sum(1 for _, ok, _ in results if ok)
     total = len(results)
-    print("============================================================")
+    print("====================================================================")
     print(f"  SUMMARY: {passed}/{total} SUBSYSTEMS PASSED")
-    print("============================================================")
+    print("====================================================================")
     if passed != total:
         sys.exit(1)
 

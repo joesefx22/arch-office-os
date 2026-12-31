@@ -28,12 +28,15 @@ vault/families_revit/*.rfa
 # Secrets & local configs
 .env
 mcp_profiles/*.local.json
+mcp_profiles/active_profile.local.json
+
 # Downloaded Poly Haven assets cache
 vault/downloads/
 
 # Local cloned MCP servers (re-installable)
 tools/mcp_servers/
-mcp_profiles/active_profile.local.json
 
-# Local smoke tests
+# Local smoke tests, demo runs, and pilot projects (kept local so Git stays lightweight)
 projects/_smoke_test/
+projects/demo_*/
+projects/pilot_*/
