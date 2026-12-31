@@ -18,7 +18,7 @@ PAINTS_JSON = ROOT / "vault" / "databases" / "paints_colors.json"
 
 def collect_images(project_dir: Path):
     imgs = []
-    for sub in ("04_renders", "01_analysis"):
+    for sub in ("04_renders", "05_working_drawings", "01_analysis"):
         d = project_dir / sub
         if d.exists():
             for p in sorted(d.rglob("*")):
@@ -235,7 +235,20 @@ def main():
     rooms_file = pdir / "06_boq_delivery" / "rooms_spec.json"
 
     boq = json.loads(boq_file.read_text(encoding="utf-8")) if boq_file.exists() else {"project_title": pdir.name}
-    rooms = json.loads(rooms_file.read_text(encoding="utf-8")).get("rooms", []) if rooms_file.exists() else []
+    rooms = []
+    if rooms_file.exists():
+        rdata = json.loads(rooms_file.read_text(encoding="utf-8"))
+        if rdata.get("rooms"):
+            rooms = rdata["rooms"]
+        elif rdata.get("floors"):
+            for fl in rdata["floors"]:
+                fl_lbl = fl.get("label") or fl.get("floor_id") or ""
+                for rm in fl.get("rooms", []):
+                    item = dict(rm)
+                    item["name"] = f"{fl_lbl} — {rm['name']}" if fl_lbl else rm["name"]
+                    item.setdefault("length_m", rm.get("w", 3.0))
+                    item.setdefault("width_m", rm.get("h", 3.0))
+                    rooms.append(item)
     paints = json.loads(PAINTS_JSON.read_text(encoding="utf-8")).get("local_popular_palettes", []) if PAINTS_JSON.exists() else []
     images = collect_images(pdir)
 

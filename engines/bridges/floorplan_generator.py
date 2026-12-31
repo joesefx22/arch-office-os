@@ -1,8 +1,11 @@
 """
-ARCH-OFFICE-OS Headless Architectural Floorplan & Title Block Engine
+ARCH-OFFICE-OS Headless Architectural Floorplan & Title Block Engine (v2.2.0)
 Generates R2018 CAD floorplans in Meters ($INSUNITS=6) with standard office layers,
 double-line walls, architectural doors/windows, overall & room dimensions, room tags,
-A3 architectural title block + North arrow, reusable blank A3 template, and 200 DPI PNG preview.
+optional site plot (garden zones + swimming pool), optional preliminary architectural
+structural column grid (S-COLS with architectural-only disclaimer), multi-floor villa
+support (one DXF + 200 DPI PNG per floor), A3 architectural title block + North arrow,
+and reusable blank A3 template.
 
 Works 100% standalone using ezdxf + matplotlib (Agg backend) with ZERO desktop CAD installed.
 
@@ -36,6 +39,8 @@ STANDARD_LAYER_SPECS = [
     ("A-DIMS", 1, 18),
     ("A-TEXT", 2, 18),
     ("A-ANNO", 2, 25),
+    ("A-FLR", 9, 18),
+    ("S-COLS", 1, 40),
 ]
 
 # High-contrast plot colors for crisp white-paper 200 DPI PNG preview
@@ -46,7 +51,14 @@ PREVIEW_LAYER_COLORS = {
     "A-DIMS": "#B91C1C",
     "A-TEXT": "#0F172A",
     "A-ANNO": "#1E293B",
+    "A-FLR": "#0F766E",
+    "S-COLS": "#DC2626",
 }
+
+STRUCTURAL_GRID_DISCLAIMER = (
+    "PRELIMINARY ARCHITECTURAL COLUMN GRID ONLY (S-COLS) - NOT FOR STRUCTURAL EXECUTION. "
+    "REQUIRES LICENSED STRUCTURAL ENGINEER DESIGN."
+)
 
 EPS = 1e-6
 
@@ -518,18 +530,206 @@ def render_dxf_preview(
     return preview_path
 
 
-def generate_floorplan(layout_data: dict[str, Any], out_dxf_path: Path, export_template: bool = False) -> dict[str, Any]:
-    """Build architectural floorplan DXF + 200 DPI PNG preview from layout dictionary."""
-    rooms = layout_data.get("rooms", [])
-    if not rooms:
-        raise ValueError("Layout JSON must contain at least one room in 'rooms'.")
+def _draw_stair_symbol(msp, room: dict[str, Any]) -> None:
+    """Draw schematic architectural stair treads and UP arrow inside stair halls on A-FLR/A-ANNO."""
+    x, y, w, h = float(room["x"]), float(room["y"]), float(room["w"]), float(room["h"])
+    if w < 1.8 or h < 2.2:
+        return
+    attrs = {"layer": "A-FLR", "lineweight": 15}
+    pad = 0.14
+    sx0, sy0 = x + pad, y + pad
+    sx1, sy1 = x + w - pad, y + h - pad
+    sw = sx1 - sx0
+    sh = sy1 - sy0
+    landing_d = min(1.15, sh * 0.28)
+    flight_y0 = sy0 + landing_d * 0.55
+    flight_y1 = sy1 - landing_d
+    if flight_y1 - flight_y0 < 1.0:
+        return
 
-    project_title = str(layout_data.get("project_title") or out_dxf_path.stem)
-    drawing_number = str(layout_data.get("drawing_number") or "A-101")
-    scale_label = str(layout_data.get("scale_label") or "1:50")
-    ext_t = float(layout_data.get("exterior_wall_m", 0.25))
-    int_t = float(layout_data.get("interior_wall_m", 0.12))
-    date_str = str(layout_data.get("date") or datetime.now().strftime("%Y-%m-%d"))
+    mid_x = sx0 + sw * 0.5
+    gap = 0.08
+    # Central stair well divider
+    msp.add_line((mid_x - gap * 0.5, flight_y0), (mid_x - gap * 0.5, flight_y1), dxfattribs=attrs)
+    msp.add_line((mid_x + gap * 0.5, flight_y0), (mid_x + gap * 0.5, flight_y1), dxfattribs=attrs)
+    # Landing edge
+    msp.add_line((sx0, flight_y1), (sx1, flight_y1), dxfattribs=attrs)
+
+    n_treads = max(5, min(11, int((flight_y1 - flight_y0) / 0.28)))
+    step_y = (flight_y1 - flight_y0) / n_treads
+    for i in range(n_treads + 1):
+        ty = flight_y0 + i * step_y
+        msp.add_line((sx0, ty), (mid_x - gap * 0.5, ty), dxfattribs=attrs)
+        msp.add_line((mid_x + gap * 0.5, ty), (sx1, ty), dxfattribs=attrs)
+
+    # Direction arrow (UP on left flight)
+    ax = sx0 + (sw * 0.25)
+    msp.add_line((ax, flight_y0 + 0.15), (ax, flight_y1 - 0.15), dxfattribs={"layer": "A-ANNO", "lineweight": 18})
+    msp.add_line((ax, flight_y1 - 0.15), (ax - 0.14, flight_y1 - 0.35), dxfattribs={"layer": "A-ANNO", "lineweight": 18})
+    msp.add_line((ax, flight_y1 - 0.15), (ax + 0.14, flight_y1 - 0.35), dxfattribs={"layer": "A-ANNO", "lineweight": 18})
+
+
+def _draw_site_plot(msp, site_plot: dict[str, Any]) -> tuple[float, float, float, float]:
+    """Draw site boundary, garden zones, and optional swimming pool on standard A-ANNO / A-FLR / A-TEXT layers."""
+    sx = float(site_plot.get("x", 0.0))
+    sy = float(site_plot.get("y", 0.0))
+    sw = float(site_plot["w"])
+    sh = float(site_plot["h"])
+    sx1, sy1 = sx + sw, sy + sh
+
+    # Outer property boundary wall (double line)
+    _add_rect_lines(msp, sx, sy, sx1, sy1, "A-ANNO", lineweight=40)
+    _add_rect_lines(msp, sx + 0.20, sy + 0.20, sx1 - 0.20, sy1 - 0.20, "A-FLR", lineweight=15)
+    _add_centered_text(
+        msp,
+        f"SITE PLOT BOUNDARY ({sw:.1f}m x {sh:.1f}m = {sw * sh:.0f} m2)",
+        sx + sw * 0.5,
+        sy1 + 0.32,
+        0.22,
+        "A-ANNO",
+    )
+
+    # Garden zones
+    for gz in site_plot.get("garden_zones", []):
+        gx = float(gz.get("x", sx))
+        gy = float(gz.get("y", sy))
+        gw = float(gz.get("w", 0.0))
+        gh = float(gz.get("h", 0.0))
+        if gw <= 0.2 or gh <= 0.2:
+            continue
+        _add_rect_lines(msp, gx, gy, gx + gw, gy + gh, "A-FLR", lineweight=15)
+        # Subtle landscape hatch ticks along edges
+        step = 1.2
+        nx = max(1, int(gw / step))
+        for i in range(1, nx):
+            tx = gx + i * (gw / nx)
+            msp.add_line((tx - 0.12, gy + 0.25), (tx + 0.12, gy + 0.45), dxfattribs={"layer": "A-FLR", "lineweight": 9})
+        gname = str(gz.get("name", "GARDEN")).upper()
+        _add_centered_text(msp, gname, gx + gw * 0.5, gy + gh * 0.5, min(0.20, max(0.12, min(gw, gh) * 0.10)), "A-TEXT")
+
+    # Optional swimming pool
+    pool = site_plot.get("pool")
+    if isinstance(pool, dict) and float(pool.get("w", 0)) > 0.5 and float(pool.get("h", 0)) > 0.5:
+        px, py = float(pool["x"]), float(pool["y"])
+        pw, ph = float(pool["w"]), float(pool["h"])
+        # Coping border + inner pool basin
+        _add_rect_lines(msp, px, py, px + pw, py + ph, "A-FLR", lineweight=30)
+        _add_rect_lines(msp, px + 0.22, py + 0.22, px + pw - 0.22, py + ph - 0.22, "A-WIND", lineweight=18)
+        # Subtle water ripple lines
+        n_lines = max(3, int(ph / 0.85))
+        for i in range(1, n_lines):
+            wy = py + i * (ph / n_lines)
+            msp.add_line(
+                (px + 0.35, wy),
+                (px + pw - 0.35, wy),
+                dxfattribs={"layer": "A-WIND", "lineweight": 9},
+            )
+        _add_centered_text(msp, "SWIMMING POOL", px + pw * 0.5, py + ph * 0.5 + 0.20, 0.20, "A-TEXT")
+        _add_centered_text(msp, f"{pw:.1f} x {ph:.1f} m", px + pw * 0.5, py + ph * 0.5 - 0.18, 0.16, "A-DIMS")
+
+    # Overall site dimensions
+    _draw_arch_dim_h(msp, sx, sx1, sy, sy - 0.95, f"PLOT {sw:.2f} m", text_h=0.22)
+    _draw_arch_dim_v(msp, sy, sy1, sx, sx - 0.95, f"PLOT {sh:.2f} m", text_h=0.22)
+
+    return sx, sy, sx1, sy1
+
+
+def _draw_structural_grid(
+    msp,
+    structural_grid: dict[str, Any],
+    bldg_bounds: tuple[float, float, float, float],
+) -> tuple[float, float, float, float]:
+    """
+    Draw preliminary architectural column grid axes, bubbles, and column markers strictly on S-COLS.
+    NOT for structural execution — architectural coordination reference only.
+    """
+    min_x, min_y, max_x, max_y = bldg_bounds
+    x_axes = [float(v) for v in structural_grid.get("x_axes", [])]
+    y_axes = [float(v) for v in structural_grid.get("y_axes", [])]
+    x_labels = list(structural_grid.get("x_labels") or [chr(65 + i) for i in range(len(x_axes))])
+    y_labels = list(structural_grid.get("y_labels") or [str(i + 1) for i in range(len(y_axes))])
+    col_sz = float(structural_grid.get("column_size_m", 0.35))
+    half = col_sz * 0.5
+
+    ext_pad = 1.05
+    bub_r = 0.28
+    axis_attrs = {"layer": "S-COLS", "lineweight": 13}
+    col_attrs = {"layer": "S-COLS", "lineweight": 40}
+
+    gx0 = min(min_x, min(x_axes)) - ext_pad if x_axes else min_x
+    gx1 = max(max_x, max(x_axes)) + ext_pad if x_axes else max_x
+    gy0 = min(min_y, min(y_axes)) - ext_pad if y_axes else min_y
+    gy1 = max(max_y, max(y_axes)) + ext_pad if y_axes else max_y
+
+    # Vertical grid axes (labeled along North/top)
+    for idx, xv in enumerate(x_axes):
+        msp.add_line((xv, gy0), (xv, gy1), dxfattribs=axis_attrs)
+        by = gy1 + bub_r
+        msp.add_circle((xv, by), bub_r, dxfattribs={"layer": "S-COLS", "lineweight": 20})
+        lbl = str(x_labels[idx]) if idx < len(x_labels) else f"X{idx + 1}"
+        _add_centered_text(msp, lbl, xv, by, 0.20, "S-COLS")
+
+    # Horizontal grid axes (labeled along East/right to stay clear of West dims)
+    for idx, yv in enumerate(y_axes):
+        msp.add_line((gx0, yv), (gx1, yv), dxfattribs=axis_attrs)
+        bx = gx1 + bub_r
+        msp.add_circle((bx, yv), bub_r, dxfattribs={"layer": "S-COLS", "lineweight": 20})
+        lbl = str(y_labels[idx]) if idx < len(y_labels) else f"{idx + 1}"
+        _add_centered_text(msp, lbl, bx, yv, 0.20, "S-COLS")
+
+    # Determine column centers
+    explicit_cols = structural_grid.get("columns")
+    col_points: list[tuple[float, float, float, float]] = []
+    if isinstance(explicit_cols, list) and explicit_cols:
+        for c in explicit_cols:
+            if isinstance(c, dict):
+                cx = float(c["x"])
+                cy = float(c["y"])
+                cw = float(c.get("w", col_sz))
+                ch = float(c.get("h", col_sz))
+            else:
+                cx, cy = float(c[0]), float(c[1])
+                cw, ch = col_sz, col_sz
+            col_points.append((cx, cy, cw, ch))
+    else:
+        tol = 0.65
+        for xv in x_axes:
+            for yv in y_axes:
+                if (min_x - tol <= xv <= max_x + tol) and (min_y - tol <= yv <= max_y + tol):
+                    col_points.append((xv, yv, col_sz, col_sz))
+
+    # Draw architectural column markers (box + diagonal X cross) on S-COLS
+    for cx, cy, cw, ch in col_points:
+        hw, hh = cw * 0.5, ch * 0.5
+        _add_rect_lines(msp, cx - hw, cy - hh, cx + hw, cy + hh, "S-COLS", lineweight=40)
+        msp.add_line((cx - hw, cy - hh), (cx + hw, cy + hh), dxfattribs=col_attrs)
+        msp.add_line((cx - hw, cy + hh), (cx + hw, cy - hh), dxfattribs=col_attrs)
+
+    return (
+        gx0 - bub_r,
+        gy0 - bub_r,
+        gx1 + 2.0 * bub_r + 0.2,
+        gy1 + 2.0 * bub_r + 0.2,
+    )
+
+
+def _generate_single_floor_dxf(
+    rooms: list[dict[str, Any]],
+    out_dxf_path: Path,
+    project_title: str,
+    drawing_number: str,
+    scale_label: str,
+    ext_t: float,
+    int_t: float,
+    date_str: str,
+    drawing_title: str = "ARCHITECTURAL FLOOR PLAN",
+    site_plot: dict[str, Any] | None = None,
+    structural_grid: dict[str, Any] | None = None,
+    export_template: bool = False,
+) -> dict[str, Any]:
+    """Build a single floor R2018 DXF + 200 DPI PNG preview."""
+    if not rooms:
+        raise ValueError("Floor layout must contain at least one room in 'rooms'.")
 
     doc = _setup_doc()
     msp = doc.modelspace()
@@ -800,12 +1000,15 @@ def generate_floorplan(layout_data: dict[str, Any], out_dxf_path: Path, export_t
             else:
                 _draw_window_symbol(msp, "V", op["start"], op["end"], x_lo, x_hi)
 
-    # 5. Centered room names + computed areas (A-TEXT) & interior room dimensions (A-DIMS)
+    # 5. Centered room names + computed areas (A-TEXT) & interior room dimensions (A-DIMS) + stairs
     for r in rooms:
         x, y, w, h = float(r["x"]), float(r["y"]), float(r["w"]), float(r["h"])
         cx, cy = x + w * 0.5, y + h * 0.5
         area = w * h
         name = str(r.get("name", "Room")).strip()
+
+        if "stair" in name.lower():
+            _draw_stair_symbol(msp, r)
 
         # Fit text gracefully inside compact rooms (bathrooms, corridors, closets)
         max_h_by_w = (w * 0.72) / max(len(name) * 0.68, 5.5)
@@ -869,15 +1072,36 @@ def generate_floorplan(layout_data: dict[str, Any], out_dxf_path: Path, export_t
     for a, b in zip(e_bays[:-1], e_bays[1:]):
         _draw_arch_dim_v(msp, a, b, max_x + ext_t, max_x + off_chain, f"{(b - a):.2f}", text_h=dim_h * 0.88)
 
+    # 6B. Optional Site Plot (garden zones + pool) and Preliminary Structural Grid (S-COLS)
+    env_min_x, env_min_y, env_max_x, env_max_y = min_x, min_y, max_x, max_y
+
+    if isinstance(site_plot, dict) and float(site_plot.get("w", 0)) > 0 and float(site_plot.get("h", 0)) > 0:
+        sp_x0, sp_y0, sp_x1, sp_y1 = _draw_site_plot(msp, site_plot)
+        env_min_x = min(env_min_x, sp_x0)
+        env_min_y = min(env_min_y, sp_y0)
+        env_max_x = max(env_max_x, sp_x1)
+        env_max_y = max(env_max_y, sp_y1)
+
+    has_struct_grid = (
+        isinstance(structural_grid, dict)
+        and (structural_grid.get("x_axes") or structural_grid.get("y_axes") or structural_grid.get("columns"))
+    )
+    if has_struct_grid:
+        sg_x0, sg_y0, sg_x1, sg_y1 = _draw_structural_grid(msp, structural_grid, (min_x, min_y, max_x, max_y))
+        env_min_x = min(env_min_x, sg_x0)
+        env_min_y = min(env_min_y, sg_y0)
+        env_max_x = max(env_max_x, sg_x1)
+        env_max_y = max(env_max_y, sg_y1)
+
     # 7. Standardized A3 Architectural Title Block & North Arrow on A-ANNO
     scale_denom = _parse_scale_denominator(scale_label)
-    req_vp_w = plan_w + 2.0 * off_total + 1.4
-    req_vp_h = plan_h + 2.0 * off_total + 1.2
+    env_w = env_max_x - env_min_x
+    env_h = env_max_y - env_min_y
+    req_vp_w = env_w + 2.0 * off_total + 1.4
+    req_vp_h = env_h + 2.0 * off_total + (2.0 if has_struct_grid else 1.2)
 
     # Base A3 landscape sheet dimensions in model meters at declared scale
-    base_sheet_w = 0.420 * scale_denom
-    base_sheet_h = 0.297 * scale_denom
-    # Viewport occupies ~75.5% of sheet width and 95% of sheet height
+    # Viewport occupies ~75.5% of sheet width and 94% of sheet height
     min_scale_w = req_vp_w / (0.420 * 0.755)
     min_scale_h = req_vp_h / (0.297 * 0.94)
     eff_scale = max(scale_denom, min_scale_w, min_scale_h)
@@ -889,8 +1113,8 @@ def generate_floorplan(layout_data: dict[str, Any], out_dxf_path: Path, export_t
     vp_w = inner_w * (1.0 - 0.205)
 
     # Center plan cleanly inside the left drawing viewport
-    plan_cx = 0.5 * (min_x + max_x) - 0.25  # subtle visual centering for left overall dim
-    plan_cy = 0.5 * (min_y + max_y) - 0.20  # subtle visual centering for bottom overall dim
+    plan_cx = 0.5 * (env_min_x + env_max_x) - 0.25  # subtle visual centering for left overall dim
+    plan_cy = 0.5 * (env_min_y + env_max_y) - 0.20  # subtle visual centering for bottom overall dim
     sheet_x0 = plan_cx - (margin + vp_w * 0.5)
     sheet_y0 = plan_cy - sheet_h * 0.5
 
@@ -904,9 +1128,15 @@ def generate_floorplan(layout_data: dict[str, Any], out_dxf_path: Path, export_t
         drawing_number=drawing_number,
         scale_label=scale_label,
         date_str=date_str,
-        drawing_title="ARCHITECTURAL FLOOR PLAN",
+        drawing_title=drawing_title,
         total_area_m2=total_area_m2,
     )
+
+    if has_struct_grid:
+        disc_x = 0.5 * (bounds["vp_x0"] + bounds["vp_x1"])
+        disc_y = bounds["vp_y0"] + sheet_h * 0.026
+        disc_h = min(0.24, (bounds["vp_x1"] - bounds["vp_x0"]) / (len(STRUCTURAL_GRID_DISCLAIMER) * 0.68))
+        _add_centered_text(msp, STRUCTURAL_GRID_DISCLAIMER, disc_x, disc_y, max(0.11, disc_h), "S-COLS")
 
     # Save DXF
     out_dxf_path.parent.mkdir(parents=True, exist_ok=True)
@@ -930,16 +1160,110 @@ def generate_floorplan(layout_data: dict[str, Any], out_dxf_path: Path, export_t
         "dxf_version": doc.dxfversion,
         "insunits": doc.header.get("$INSUNITS"),
         "layers_used": sorted({e.dxf.layer for e in msp}),
+        "has_structural_grid": bool(has_struct_grid),
+        "has_site_plot": bool(isinstance(site_plot, dict) and float(site_plot.get("w", 0)) > 0),
     }
 
 
-def _resolve_default_output(layout_path: Path) -> Path:
+def generate_floorplan(layout_data: dict[str, Any], out_dxf_path: Path, export_template: bool = False) -> dict[str, Any]:
+    """
+    Build architectural floorplan DXF(s) + 200 DPI PNG preview(s) from layout dictionary.
+    Supports BOTH:
+      - Legacy single-floor schema: {"rooms": [...], ...}
+      - Multi-floor villa schema: {"floors": [{"floor_id": "ground", "label": "...", "elevation_m": 0.0, "height_m": 3.2, "rooms": [...]}, ...], "site_plot": {...}, "structural_grid": {...}}
+    """
+    project_title = str(layout_data.get("project_title") or out_dxf_path.stem)
+    base_drawing_number = str(layout_data.get("drawing_number") or "A-101")
+    scale_label = str(layout_data.get("scale_label") or "1:50")
+    ext_t = float(layout_data.get("exterior_wall_m", 0.25))
+    int_t = float(layout_data.get("interior_wall_m", 0.12))
+    date_str = str(layout_data.get("date") or datetime.now().strftime("%Y-%m-%d"))
+    site_plot = layout_data.get("site_plot")
+    structural_grid = layout_data.get("structural_grid")
+
+    floors = layout_data.get("floors")
+    if isinstance(floors, list) and len(floors) > 0:
+        out_dir = out_dxf_path if out_dxf_path.suffix.lower() != ".dxf" else out_dxf_path.parent
+        prefix = out_dxf_path.stem if out_dxf_path.suffix.lower() == ".dxf" else out_dxf_path.name
+        floor_results: list[dict[str, Any]] = []
+        total_area_all = 0.0
+        total_rooms_all = 0
+
+        for idx, fl in enumerate(floors):
+            raw_fid = str(fl.get("floor_id") or f"floor_{idx + 1}").strip().lower()
+            floor_id = re.sub(r"[^a-z0-9_-]+", "_", raw_fid).strip("_") or f"floor_{idx + 1}"
+            label = str(fl.get("label") or floor_id.replace("_", " ").title())
+            elev = float(fl.get("elevation_m", idx * 3.2))
+            height = float(fl.get("height_m", 3.0))
+            dwg_no = str(fl.get("drawing_number") or f"A-{101 + idx}")
+            dwg_title = str(fl.get("drawing_title") or f"{label.upper()} PLAN (EL. {elev:+.2f}m)")
+            floor_dxf = out_dir / f"{prefix}_{floor_id}.dxf"
+
+            is_ground = floor_id == "ground" or (idx == 0 and abs(elev) < 0.05)
+            fl_site = site_plot if is_ground else None
+            fl_grid = fl.get("structural_grid", structural_grid)
+            fl_scale = str(fl.get("scale_label") or scale_label)
+
+            res = _generate_single_floor_dxf(
+                rooms=fl.get("rooms", []),
+                out_dxf_path=floor_dxf,
+                project_title=project_title,
+                drawing_number=dwg_no,
+                scale_label=fl_scale,
+                ext_t=float(fl.get("exterior_wall_m", ext_t)),
+                int_t=float(fl.get("interior_wall_m", int_t)),
+                date_str=date_str,
+                drawing_title=dwg_title,
+                site_plot=fl_site,
+                structural_grid=fl_grid,
+                export_template=(export_template and idx == 0),
+            )
+            res["floor_id"] = floor_id
+            res["label"] = label
+            res["elevation_m"] = elev
+            res["height_m"] = height
+            floor_results.append(res)
+            total_area_all += float(res["total_area_m2"])
+            total_rooms_all += int(res["rooms_count"])
+
+        return {
+            "multi_floor": True,
+            "floors_count": len(floor_results),
+            "rooms_count": total_rooms_all,
+            "total_area_m2": round(total_area_all, 2),
+            "dxf_version": floor_results[0]["dxf_version"],
+            "insunits": floor_results[0]["insunits"],
+            "dxf_paths": [r["dxf_path"] for r in floor_results],
+            "preview_pngs": [r["preview_png"] for r in floor_results],
+            "title_block_template": next((r["title_block_template"] for r in floor_results if r.get("title_block_template")), None),
+            "floors": floor_results,
+        }
+
+    # Legacy single-floor path (100% backwards compatible)
+    return _generate_single_floor_dxf(
+        rooms=layout_data.get("rooms", []),
+        out_dxf_path=out_dxf_path,
+        project_title=project_title,
+        drawing_number=base_drawing_number,
+        scale_label=scale_label,
+        ext_t=ext_t,
+        int_t=int_t,
+        date_str=date_str,
+        drawing_title=str(layout_data.get("drawing_title") or "ARCHITECTURAL FLOOR PLAN"),
+        site_plot=site_plot,
+        structural_grid=structural_grid,
+        export_template=export_template,
+    )
+
+
+def _resolve_default_output(layout_path: Path, is_multi_floor: bool = False) -> Path:
     parts = layout_path.resolve().parts
     if "projects" in parts:
         idx = parts.index("projects")
         if idx + 1 < len(parts):
             proj_root = Path(*parts[: idx + 2])
-            return proj_root / "05_working_drawings" / f"{layout_path.stem}.dxf"
+            stem = proj_root.name if is_multi_floor else layout_path.stem
+            return proj_root / "05_working_drawings" / f"{stem}.dxf"
     return layout_path.with_suffix(".dxf")
 
 
@@ -948,7 +1272,7 @@ def main() -> None:
         description="ARCH-OFFICE-OS Headless Architectural Floorplan & A3 Title Block DXF Engine"
     )
     parser.add_argument("layout_json", nargs="?", help="Path to JSON floorplan layout file")
-    parser.add_argument("output_dxf", nargs="?", help="Optional output .dxf path")
+    parser.add_argument("output_dxf", nargs="?", help="Optional output .dxf path (or prefix path for multi-floor)")
     parser.add_argument(
         "--export-template",
         action="store_true",
@@ -971,17 +1295,29 @@ def main() -> None:
         sys.exit(1)
 
     layout_data = json.loads(layout_path.read_text(encoding="utf-8"))
-    out_dxf = Path(args.output_dxf).resolve() if args.output_dxf else _resolve_default_output(layout_path)
+    is_multi = isinstance(layout_data.get("floors"), list) and len(layout_data["floors"]) > 0
+    out_dxf = Path(args.output_dxf).resolve() if args.output_dxf else _resolve_default_output(layout_path, is_multi_floor=is_multi)
 
     result = generate_floorplan(layout_data, out_dxf, export_template=bool(args.export_template))
-    print(f"OK: Floorplan DXF saved to {result['dxf_path']}")
-    print(f"OK: 200 DPI preview PNG saved to {result['preview_png']}")
-    if result["title_block_template"]:
-        print(f"OK: Blank A3 title block saved to {result['title_block_template']}")
-    print(
-        f"INFO: Version={result['dxf_version']} | $INSUNITS={result['insunits']} | "
-        f"Rooms={result['rooms_count']} ({result['total_area_m2']} m2) | Layers={result['layers_used']}"
-    )
+    if result.get("multi_floor"):
+        for fl in result["floors"]:
+            print(f"OK: [{fl['floor_id']}] Floorplan DXF saved to {fl['dxf_path']}")
+            print(f"OK: [{fl['floor_id']}] 200 DPI preview PNG saved to {fl['preview_png']}")
+        if result["title_block_template"]:
+            print(f"OK: Blank A3 title block saved to {result['title_block_template']}")
+        print(
+            f"INFO: Multi-Floor ({result['floors_count']} floors) | Version={result['dxf_version']} | "
+            f"$INSUNITS={result['insunits']} | Total Rooms={result['rooms_count']} ({result['total_area_m2']} m2)"
+        )
+    else:
+        print(f"OK: Floorplan DXF saved to {result['dxf_path']}")
+        print(f"OK: 200 DPI preview PNG saved to {result['preview_png']}")
+        if result["title_block_template"]:
+            print(f"OK: Blank A3 title block saved to {result['title_block_template']}")
+        print(
+            f"INFO: Version={result['dxf_version']} | $INSUNITS={result['insunits']} | "
+            f"Rooms={result['rooms_count']} ({result['total_area_m2']} m2) | Layers={result['layers_used']}"
+        )
 
 
 if __name__ == "__main__":

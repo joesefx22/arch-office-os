@@ -1,5 +1,5 @@
 """
-ARCH-OFFICE-OS Mandatory QA Hard Gate (v2.1.0)
+ARCH-OFFICE-OS Mandatory QA Hard Gate (v2.2.0)
 Validates:
   1. All 9 engineering databases in vault/databases/ (valid JSON/CSV)
   2. Standard 8-folder project structure
@@ -18,7 +18,7 @@ Validates:
      - world-styles-encyclopedia/references/ >= 10 style playbooks
      - vault/design_vault.db >= 80 design cards
      - vault/assets_index.json >= 35 local CAD blocks, >= 10 local shop details, Poly Haven loaded
-     - engines/bridges/arch_office_mcp.py registers all 16 MCP tools
+     - engines/bridges/arch_office_mcp.py registers all 17 MCP tools
 """
 from __future__ import annotations
 
@@ -75,6 +75,7 @@ EXPECTED_MCP_TOOLS = {
     "generate_blender_arch_camera_script",
     "generate_floorplan_dxf",
     "ingest_book_to_skill",
+    "build_3d_villa_website",
 }
 
 BRAIN_THRESHOLDS = {
@@ -87,7 +88,7 @@ BRAIN_THRESHOLDS = {
     "local_cad_blocks": 35,
     "local_shop_details": 10,
     "polyhaven_total": 1,
-    "mcp_tools": 16,
+    "mcp_tools": 17,
 }
 
 
@@ -397,7 +398,7 @@ def main() -> None:
     parser.add_argument(
         "--check-brain",
         action="store_true",
-        help="Run Architectural Brain Completeness Audit (DBs, styles, Design Vault, CAD/shop details, Poly Haven, 16 MCP tools).",
+        help="Run Architectural Brain Completeness Audit (DBs, styles, Design Vault, CAD/shop details, Poly Haven, 17 MCP tools).",
     )
     args = parser.parse_args()
 
@@ -429,7 +430,7 @@ def main() -> None:
             f"shop_details={brain_stats['local_shop_details']} (>=10), "
             f"polyhaven={brain_stats['polyhaven_total']} "
             f"(tex={brain_stats['polyhaven_textures']}, hdri={brain_stats['polyhaven_hdris']}, mod={brain_stats['polyhaven_models']}), "
-            f"mcp_tools={brain_stats['mcp_tools']}/16"
+            f"mcp_tools={brain_stats['mcp_tools']}/17"
         )
 
     if warnings:

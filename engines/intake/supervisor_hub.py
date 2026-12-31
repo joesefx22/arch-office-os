@@ -256,11 +256,13 @@ def collect_deliverables(project_dir: Path) -> list[dict[str, Any]]:
                 continue
             st = p.stat()
             rel_posix = p.relative_to(project_dir).as_posix()
+            is_3d_tour = p.name.startswith("Villa_3D_Tour_") and ext == ".html"
             deliverables.append({
                 "name": p.name,
                 "folder": folder,
                 "relative_path": rel_posix,
                 "ext": ext,
+                "is_3d_tour": is_3d_tour,
                 "size_bytes": st.st_size,
                 "size_human": format_size(st.st_size),
                 "modified": datetime.fromtimestamp(st.st_mtime).isoformat(timespec="seconds"),
@@ -270,6 +272,7 @@ def collect_deliverables(project_dir: Path) -> list[dict[str, Any]]:
 
     deliverables.sort(
         key=lambda d: (
+            0 if d.get("is_3d_tour") else 1,
             0 if d["folder"] == "06_boq_delivery" else 1,
             DELIVERABLE_EXT_ORDER.get(d["ext"], 99),
             d["name"].lower(),
@@ -397,6 +400,17 @@ def run_full_pipeline(project_dir: Path) -> dict[str, Any]:
 
     # 3. Client Presentation (PPTX + RTL HTML)
     exec_step("3/5 Client Presentation (PPTX + HTML)", "engines/presentation_engine/build_presentation.py", [str(project_dir)], required=True)
+
+    # 3B. Optional Interactive 3D Villa Showcase (when layout*.json exists in 02_concept/)
+    concept_dir = project_dir / "02_concept"
+    layout_candidates = sorted(concept_dir.glob("layout*.json")) if concept_dir.exists() else []
+    if layout_candidates:
+        exec_step(
+            "3B/5 Interactive 3D Villa Showcase (Three.js)",
+            "engines/viz_3d/villa_3d_web_builder.py",
+            [str(project_dir), str(layout_candidates[0])],
+            required=False,
+        )
 
     # 4. Optional Walkthrough Video (only if renders exist in 04_renders/)
     renders_dir = project_dir / "04_renders"

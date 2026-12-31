@@ -1,9 +1,10 @@
 r"""
-ARCH-OFFICE-OS End-to-End 13-Subsystem Master Stress Test Suite (v2.1.0)
-Verifies all headless engines, databases, templates, native 16-tool MCP registry,
+ARCH-OFFICE-OS End-to-End 14-Subsystem Master Stress Test Suite (v2.2.0)
+Verifies all headless engines, databases, templates, native 17-tool MCP registry,
 Supervisor Hub v2 HTTP & Redline endpoints, Telegram Site Bot, FFmpeg video stitching,
-strict QA hard gate rules, Brain Completeness Audit, and Vision-capable Book-to-Skill
-factory with ZERO desktop CAD software installed.
+strict QA hard gate rules, Brain Completeness Audit, Vision-capable Book-to-Skill
+factory, Multi-Floor Villa CAD/BOQ support, and Interactive Three.js 3D Villa Web
+Showcase Engine with ZERO desktop CAD software installed.
 
 Usage:
   .\.venv\Scripts\python.exe gates\e2e_stress_test.py
@@ -255,7 +256,7 @@ def test_4_gemini_client_config_sanity() -> None:
     record("4. gemini_client.py Configuration Sanity (Secret-Safe)", ok, detail)
 
 
-def test_5_native_16_tool_mcp_server() -> None:
+def test_5_native_17_tool_mcp_server() -> None:
     import engines.bridges.arch_office_mcp as m
 
     tools = []
@@ -284,6 +285,7 @@ def test_5_native_16_tool_mcp_server() -> None:
         "generate_blender_arch_camera_script",
         "generate_floorplan_dxf",
         "ingest_book_to_skill",
+        "build_3d_villa_website",
     }
 
     # Exercise core offline MCP tool functions directly
@@ -315,7 +317,7 @@ def test_5_native_16_tool_mcp_server() -> None:
             bf.unlink(missing_ok=True)
 
     ok = (
-        len(tools) == 16
+        len(tools) == 17
         and set(tools) == expected_tools
         and len(vault_rows) >= 1
         and len(ph_rows) >= 1
@@ -326,10 +328,10 @@ def test_5_native_16_tool_mcp_server() -> None:
         and cam_msg.startswith("OK:") and cam_file.exists()
     )
     detail = (
-        f"tools={len(tools)}/16, vault_hits={len(vault_rows)}, polyhaven_hits={len(ph_rows)}, "
+        f"tools={len(tools)}/17, vault_hits={len(vault_rows)}, polyhaven_hits={len(ph_rows)}, "
         f"9_dbs_ok={dbs_ok}, backup+lisp+blender_ok={backup_msg.startswith('OK:') and lisp_file.exists() and cam_file.exists()}"
     )
-    record("5. Native 16-Tool arch_office_mcp.py (Vault + Poly Haven + 9 DBs + Scripts + Book Factory)", ok, detail)
+    record("5. Native 17-Tool arch_office_mcp.py (Vault + Poly Haven + 9 DBs + Scripts + Book + 3D Web)", ok, detail)
 
 
 def test_6_55_item_boq_and_technical_specs() -> None:
@@ -768,10 +770,213 @@ def test_13_brain_completeness_and_book_factory() -> None:
         f"paints={brain_stats['paints_colors']}, boq={brain_stats['boq_items']}, "
         f"styles={brain_stats['style_playbooks']}, vault={brain_stats['vault_design_cards']}, "
         f"cad={brain_stats['local_cad_blocks']}, details={brain_stats['local_shop_details']}, "
-        f"ph={brain_stats['polyhaven_total']}, mcp={brain_stats['mcp_tools']}/16; "
+        f"ph={brain_stats['polyhaven_total']}, mcp={brain_stats['mcp_tools']}/17; "
         f"book_factory=({book_detail}, cleanup={cleaned_ok})"
     )
     record("13. Brain Completeness Audit (--check-brain) & Vision Book-to-Skill Factory", ok, detail)
+
+
+def test_14_multifloor_and_interactive_3d_villa_web_builder() -> None:
+    import re
+    import ezdxf
+    from openpyxl import load_workbook
+    from engines.bridges.floorplan_generator import generate_floorplan
+    from engines.boq_engine.boq_generator import generate_boq
+    from engines.viz_3d.villa_3d_web_builder import build_3d_villa_website
+    from engines.intake.supervisor_hub import collect_deliverables
+    import engines.bridges.arch_office_mcp as mcp_mod
+
+    builder_py = ROOT / "engines" / "viz_3d" / "villa_3d_web_builder.py"
+    py_compile.compile(str(builder_py), doraise=True)
+
+    # Test multi-floor CAD + preliminary structural BOQ + Three.js 3D showcase inside isolated temp project
+    with tempfile.TemporaryDirectory(prefix="arch_e2e_villa_") as tmp:
+        vdir = Path(tmp) / "e2e_villa_test"
+        for sub in (
+            "00_inbox", "01_analysis", "02_concept", "03_3d_bim",
+            "04_renders", "05_working_drawings", "06_boq_delivery", "_backups",
+        ):
+            (vdir / sub).mkdir(parents=True, exist_ok=True)
+
+        villa_layout = {
+            "project_title": "E2E Multi-Floor Villa Test",
+            "style": "Contemporary Warm Minimalism",
+            "scale_label": "1:100",
+            "exterior_wall_m": 0.25,
+            "interior_wall_m": 0.12,
+            "site_plot": {
+                "x": 0.0, "y": 0.0, "w": 18.0, "h": 14.0,
+                "garden_zones": [{"name": "Front Lawn", "x": 0.4, "y": 0.4, "w": 12.0, "h": 1.8}],
+                "pool": {"x": 13.5, "y": 3.0, "w": 3.5, "h": 7.0},
+            },
+            "structural_grid": {
+                "x_axes": [2.0, 7.0, 12.0],
+                "y_axes": [2.5, 7.0, 11.5],
+                "column_size_m": 0.35,
+            },
+            "floors": [
+                {
+                    "floor_id": "ground",
+                    "label": "Ground Floor",
+                    "elevation_m": 0.0,
+                    "height_m": 3.2,
+                    "rooms": [
+                        {"name": "Reception & Dining", "x": 2.0, "y": 7.0, "w": 10.0, "h": 4.5,
+                         "doors": [{"wall": "S", "offset_m": 4.0, "width_m": 1.4}],
+                         "windows": [{"wall": "N", "offset_m": 1.5, "width_m": 4.0}]},
+                        {"name": "Living Room", "x": 2.0, "y": 2.5, "w": 5.0, "h": 4.5,
+                         "doors": [{"wall": "E", "offset_m": 1.5, "width_m": 1.1}],
+                         "windows": [{"wall": "S", "offset_m": 1.2, "width_m": 2.2}]},
+                        {"name": "Kitchen", "x": 7.0, "y": 2.5, "w": 5.0, "h": 4.5, "wet_area": True,
+                         "doors": [{"wall": "N", "offset_m": 0.8, "width_m": 0.9}],
+                         "windows": [{"wall": "E", "offset_m": 1.2, "width_m": 1.8}]},
+                    ],
+                },
+                {
+                    "floor_id": "first",
+                    "label": "First Floor",
+                    "elevation_m": 3.2,
+                    "height_m": 3.0,
+                    "rooms": [
+                        {"name": "Master Bedroom", "x": 2.0, "y": 7.0, "w": 6.0, "h": 4.5,
+                         "doors": [{"wall": "S", "offset_m": 4.2, "width_m": 0.9}],
+                         "windows": [{"wall": "N", "offset_m": 1.5, "width_m": 2.8}]},
+                        {"name": "Master Bathroom", "x": 8.0, "y": 7.0, "w": 4.0, "h": 4.5, "wet_area": True,
+                         "doors": [{"wall": "W", "offset_m": 1.6, "width_m": 0.85}],
+                         "windows": [{"wall": "N", "offset_m": 1.2, "width_m": 1.0}]},
+                        {"name": "Staircase Hall", "x": 2.0, "y": 2.5, "w": 4.0, "h": 4.5,
+                         "doors": [{"wall": "E", "offset_m": 1.5, "width_m": 1.2}],
+                         "windows": []},
+                        {"name": "Roof Terrace Balcony", "x": 6.0, "y": 2.5, "w": 6.0, "h": 4.5, "is_outdoor": True,
+                         "doors": [], "windows": []},
+                    ],
+                },
+            ],
+        }
+        layout_path = vdir / "02_concept" / "layout.json"
+        layout_path.write_text(json.dumps(villa_layout, ensure_ascii=False, indent=2), encoding="utf-8")
+
+        rooms_spec = {
+            "project_title": "E2E Multi-Floor Villa Test",
+            "style": "Contemporary Warm Minimalism",
+            "structure_rough_estimate": True,
+            "exterior_facade_area_m2": 180.0,
+            "floors": [
+                {
+                    "floor_id": "ground",
+                    "label": "Ground Floor",
+                    "height_m": 3.2,
+                    "rooms": [
+                        {"name": "Reception & Dining", "length_m": 10.0, "width_m": 4.5, "floor_code": "FLR-01", "ceiling_code": "GYP-01", "doors_count": 1, "windows_area_m2": 8.0, "elec_points": 20, "wet_area": False},
+                        {"name": "Living Room", "length_m": 5.0, "width_m": 4.5, "floor_code": "FLR-01", "ceiling_code": "GYP-01", "doors_count": 1, "windows_area_m2": 4.0, "elec_points": 12, "wet_area": False},
+                        {"name": "Kitchen", "length_m": 5.0, "width_m": 4.5, "floor_code": "FLR-01", "ceiling_code": "GYP-02", "doors_count": 1, "windows_area_m2": 3.2, "elec_points": 14, "wet_area": True},
+                    ],
+                },
+                {
+                    "floor_id": "first",
+                    "label": "First Floor",
+                    "height_m": 3.0,
+                    "rooms": [
+                        {"name": "Master Bedroom", "length_m": 6.0, "width_m": 4.5, "floor_code": "FLR-02", "ceiling_code": "GYP-01", "doors_count": 1, "windows_area_m2": 5.0, "elec_points": 12, "wet_area": False},
+                        {"name": "Master Bathroom", "length_m": 4.0, "width_m": 4.5, "floor_code": "FLR-01", "ceiling_code": "GYP-02", "doors_count": 1, "windows_area_m2": 1.2, "elec_points": 6, "wet_area": True},
+                        {"name": "Staircase Hall", "length_m": 4.0, "width_m": 4.5, "floor_code": "FLR-01", "ceiling_code": "GYP-01", "doors_count": 1, "windows_area_m2": 0.0, "elec_points": 6, "wet_area": False},
+                        {"name": "Roof Terrace Balcony", "length_m": 6.0, "width_m": 4.5, "floor_code": "FLR-01", "ceiling_code": "GYP-01", "doors_count": 0, "windows_area_m2": 0.0, "elec_points": 4, "wet_area": False, "is_outdoor": True},
+                    ],
+                },
+            ],
+        }
+        (vdir / "06_boq_delivery" / "rooms_spec.json").write_text(json.dumps(rooms_spec, ensure_ascii=False, indent=2), encoding="utf-8")
+
+        # 14A: Multi-floor DXF generation + S-COLS + disclaimer check
+        fp_res = generate_floorplan(villa_layout, vdir / "05_working_drawings" / f"{vdir.name}.dxf")
+        gf_dxf = vdir / "05_working_drawings" / f"{vdir.name}_ground.dxf"
+        ff_dxf = vdir / "05_working_drawings" / f"{vdir.name}_first.dxf"
+        gf_png = vdir / "05_working_drawings" / f"{vdir.name}_ground_preview.png"
+        ff_png = vdir / "05_working_drawings" / f"{vdir.name}_first_preview.png"
+
+        dxf_ok = bool(fp_res.get("multi_floor")) and gf_dxf.exists() and ff_dxf.exists() and gf_png.exists() and ff_png.exists()
+        if dxf_ok:
+            gdoc = ezdxf.readfile(str(gf_dxf))
+            glayers = {e.dxf.layer for e in gdoc.modelspace()}
+            dxf_ok = (
+                gdoc.dxfversion == "AC1032"
+                and gdoc.header.get("$INSUNITS") == 6
+                and "S-COLS" in glayers
+                and "A-WALL" in glayers
+            )
+
+        # 14B: Multi-floor BOQ with rough structure & exterior facade preliminary lines + live Excel formulas
+        boq_xlsx = generate_boq(vdir)
+        wb = load_workbook(boq_xlsx, data_only=False)
+        ws_det = wb["Detailed BOQ"]
+        det_codes = {row[0] for row in ws_det.iter_rows(min_row=5, values_only=True) if row[0]}
+        boq_summary = json.loads((vdir / "06_boq_delivery" / "boq_summary.json").read_text(encoding="utf-8"))
+        boq_ok = (
+            "STR-EST-01" in det_codes
+            and "FAC-EST-01" in det_codes
+            and "PRELIMINARY ESTIMATE ONLY" in boq_summary.get("structural_disclaimer", "")
+        )
+
+        # 14C: Interactive 3D Villa Website Builder (HTML + Three.js r164 + Jotun swatches + GLTFExporter + JS syntax check)
+        web_res = build_3d_villa_website(vdir, layout_path)
+        tour_html = Path(web_res["tour_html"])
+        deploy_index = Path(web_res["deploy_index"])
+        html_txt = tour_html.read_text(encoding="utf-8")
+        deploy_txt = deploy_index.read_text(encoding="utf-8")
+
+        scripts = re.findall(r'<script(?:\s+type="module")?>(.*?)</script>', html_txt, flags=re.S)
+        js_syntax_ok = len(scripts) == 2
+        node_exe = shutil.which("node")
+        if js_syntax_ok and node_exe:
+            for idx, sc in enumerate(scripts):
+                ext = ".mjs" if idx == 1 else ".js"
+                sc_file = Path(tmp) / f"check_{idx}{ext}"
+                sc_file.write_text(sc, encoding="utf-8")
+                nr = subprocess.run([node_exe, "--check", str(sc_file)], capture_output=True, text=True)
+                if nr.returncode != 0:
+                    js_syntax_ok = False
+                    break
+
+        # 14D: Verify Supervisor Hub deliverables prioritization & highlighted Arabic button
+        delivs = collect_deliverables(vdir)
+        hub_html_txt = (ROOT / "engines" / "intake" / "hub_ui.html").read_text(encoding="utf-8")
+        hub_3d_ok = (
+            bool(delivs)
+            and delivs[0]["name"] == tour_html.name
+            and bool(delivs[0].get("is_3d_tour"))
+            and "🌐 فتح الفيلا 3D التفاعلية" in hub_html_txt
+        )
+
+        # 14E: Exercise MCP tool #17 on single-floor SMOKE_PROJ (verifies backwards compatibility too!)
+        mcp_out = mcp_mod.build_3d_villa_website(SMOKE_PROJ.name)
+        smoke_tour = SMOKE_PROJ / "06_boq_delivery" / f"Villa_3D_Tour_{SMOKE_PROJ.name}.html"
+
+        web_ok = (
+            tour_html.exists()
+            and deploy_index.exists()
+            and html_txt == deploy_txt
+            and "<!DOCTYPE html>" in html_txt
+            and 'dir="rtl"' in html_txt
+            and "three@0.164.1" in html_txt
+            and "OrbitControls" in html_txt
+            and "GLTFExporter" in html_txt
+            and "window.__VILLA_DATA__" in html_txt
+            and "window.__PAINTS_DATA__" in html_txt
+            and '"brand": "Jotun"' in html_txt
+            and "offlineBanner" in html_txt
+            and "PRELIMINARY ESTIMATE ONLY" in html_txt
+            and js_syntax_ok
+            and "OK: Interactive 3D Villa Showcase" in mcp_out
+            and smoke_tour.exists()
+        )
+
+    ok = dxf_ok and boq_ok and web_ok and hub_3d_ok
+    detail = (
+        f"multifloor_dxf={dxf_ok}, prelim_boq={boq_ok}, 3d_html_kb={web_res['html_bytes'] // 1024}, "
+        f"jotun_swatches={web_res['paints_embedded']}, js_syntax_ok={js_syntax_ok}, "
+        f"hub_3d_top={hub_3d_ok}, mcp17_smoke_ok={smoke_tour.exists()}"
+    )
+    record("14. Multi-Floor Villa CAD/BOQ & Interactive Three.js 3D Web Showcase", ok, detail)
 
 
 def main() -> None:
@@ -779,7 +984,7 @@ def main() -> None:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
     print("====================================================================")
-    print("  ARCH-OFFICE-OS v2.1.0 — 13-SUBSYSTEM MASTER E2E STRESS TEST")
+    print("  ARCH-OFFICE-OS v2.2.0 — 14-SUBSYSTEM MASTER E2E STRESS TEST")
     print("====================================================================")
     _ensure_smoke_project()
 
@@ -788,7 +993,7 @@ def main() -> None:
         test_2_format_bridge_dxf_inspection,
         test_3_multimodal_intake_pipeline,
         test_4_gemini_client_config_sanity,
-        test_5_native_16_tool_mcp_server,
+        test_5_native_17_tool_mcp_server,
         test_6_55_item_boq_and_technical_specs,
         test_7_render_prompt_pack_and_critique,
         test_8_ffmpeg_1080p_walkthrough_video,
@@ -797,6 +1002,7 @@ def main() -> None:
         test_11_telegram_site_bot_syntax_and_graceful_config,
         test_12_final_hard_qa_gate_and_dxf_audit,
         test_13_brain_completeness_and_book_factory,
+        test_14_multifloor_and_interactive_3d_villa_web_builder,
     ]
     for fn in tests:
         try:

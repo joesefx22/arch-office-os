@@ -125,6 +125,17 @@
   .link-btn:hover { border-color: var(--accent); color: var(--accent); }
   .link-btn.primary { background: var(--accent); color: #111; border-color: var(--accent); }
   .link-btn.primary:hover { background: var(--accent-hover); color: #111; }
+  .deliv-row.tour-3d {
+    border-color: rgba(56, 189, 248, 0.55);
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.12) 0%, rgba(212, 163, 115, 0.10) 100%);
+  }
+  .link-btn.tour-3d-btn {
+    background: linear-gradient(135deg, #0ea5e9 0%, #d4a373 100%);
+    color: #0b111a; border-color: #7dd3fc; font-weight: 800;
+    box-shadow: 0 4px 16px rgba(14, 165, 233, 0.28);
+  }
+  .link-btn.tour-3d-btn:hover { opacity: 0.94; color: #0b111a; border-color: #fff; }
+  .ext-3d { background: rgba(56, 189, 248, 0.28); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.5); }
   .pipeline-box { margin-top: 10px; display: none; }
   .pipeline-box.show { display: block; }
   .step-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
@@ -397,20 +408,22 @@ async function loadDeliverables(projectOverride) {
     }
     box.innerHTML = list.map(d => {
       const extClean = (d.ext || '').replace('.', '').toLowerCase();
-      const extBadge = extClean.toUpperCase() || 'FILE';
+      const is3DTour = Boolean(d.is_3d_tour || (d.name && d.name.startsWith('Villa_3D_Tour_') && extClean === 'html'));
+      const extBadge = is3DTour ? '3D WEB' : (extClean.toUpperCase() || 'FILE');
       const isPng = extClean === 'png';
       return `
-        <div class="deliv-row">
+        <div class="deliv-row ${is3DTour ? 'tour-3d' : ''}">
           <div class="deliv-info">
-            <span class="badge-ext ext-${escHtml(extClean)}">${escHtml(extBadge)}</span>
+            <span class="badge-ext ${is3DTour ? 'ext-3d' : 'ext-' + escHtml(extClean)}">${escHtml(extBadge)}</span>
             <div>
               <div class="deliv-name">${escHtml(d.name)}</div>
-              <div class="muted">${escHtml(d.folder)} • ${escHtml(d.size_human)}</div>
+              <div class="muted">${escHtml(d.folder)} • ${escHtml(d.size_human)}${is3DTour ? ' • Three.js Interactive Tour' : ''}</div>
             </div>
           </div>
           <div class="deliv-actions">
+            ${is3DTour ? `<a class="link-btn tour-3d-btn" href="${escHtml(d.url)}" target="_blank">🌐 فتح الفيلا 3D التفاعلية</a>` : ''}
             ${isPng ? `<button class="sec inline-btn" style="padding:5px 10px;font-size:12px" data-url="${escHtml(d.url)}" data-name="${escHtml(d.name)}" onclick="openRedlineFromEl(this)">🖍️ قلم أحمر</button>` : ''}
-            <a class="link-btn" href="${escHtml(d.url)}" target="_blank">👁️ فتح</a>
+            ${!is3DTour ? `<a class="link-btn" href="${escHtml(d.url)}" target="_blank">👁️ فتح</a>` : ''}
             <a class="link-btn primary" href="${escHtml(d.download_url)}" download="${escHtml(d.name)}">⬇️ تحميل</a>
           </div>
         </div>

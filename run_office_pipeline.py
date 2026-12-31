@@ -58,6 +58,15 @@ def main():
     # 6. Client Presentation (PPTX + Print-PDF RTL HTML)
     run_step("6/8 Client Presentation (PPTX + RTL HTML/PDF)", [str(ROOT / "engines/presentation_engine/build_presentation.py"), str(pdir)])
 
+    # 6B. Interactive 3D Villa Showcase (if layout*.json exists in 02_concept/)
+    layout_files = sorted((pdir / "02_concept").glob("layout*.json")) if (pdir / "02_concept").exists() else []
+    if layout_files:
+        run_step(
+            "6B/8 Interactive 3D Villa Web Showcase (Three.js)",
+            [str(ROOT / "engines/viz_3d/villa_3d_web_builder.py"), str(pdir), str(layout_files[0])],
+            required=False,
+        )
+
     # 7. Visual Self-Critique + FFmpeg 1080p Walkthrough Video (if renders exist)
     renders_dir = pdir / "04_renders"
     render_imgs = [p for p in renders_dir.glob("*") if p.suffix.lower() in {".png", ".jpg", ".jpeg"}]

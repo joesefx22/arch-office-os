@@ -1,5 +1,5 @@
 """
-ARCH-OFFICE-OS Native MCP Server (16 Tools — Works 100% Standalone Without Desktop CAD Apps)
+ARCH-OFFICE-OS Native MCP Server (17 Tools — Works 100% Standalone Without Desktop CAD Apps)
 """
 import csv
 import html
@@ -504,7 +504,7 @@ def generate_blender_arch_camera_script(project_name: str, cam_height_m: float =
 
 @mcp.tool()
 def generate_floorplan_dxf(project_name: str, layout_json_path: str) -> str:
-    """Generate headless R2018 architectural floorplan DXF (meters, standard layers, A3 title block) + 200 DPI PNG preview from layout JSON."""
+    """Generate headless R2018 architectural floorplan DXF(s) (single-floor OR multi-floor villa with site plot & preliminary column grid) + 200 DPI PNG preview(s) from layout JSON."""
     pdir = PROJECTS_DIR / project_name
     raw_path = Path(layout_json_path)
     candidates = [raw_path, ROOT / raw_path, pdir / raw_path]
@@ -514,7 +514,13 @@ def generate_floorplan_dxf(project_name: str, layout_json_path: str) -> str:
 
     out_dir = pdir / "05_working_drawings"
     out_dir.mkdir(parents=True, exist_ok=True)
-    out_dxf = out_dir / f"{resolved_layout.stem}.dxf"
+    is_multi_floor = False
+    try:
+        ldata = json.loads(resolved_layout.read_text(encoding="utf-8"))
+        is_multi_floor = isinstance(ldata.get("floors"), list) and len(ldata["floors"]) > 0
+    except Exception:
+        pass
+    out_dxf = out_dir / f"{project_name}.dxf" if is_multi_floor else out_dir / f"{resolved_layout.stem}.dxf"
     return _run_py("engines/bridges/floorplan_generator.py", [str(resolved_layout), str(out_dxf)])
 
 
@@ -531,6 +537,22 @@ def ingest_book_to_skill(filename: str = "", vision_pages: int = 0) -> str:
             return f"ERROR: Book file not found: {filename}"
         args = ["--file", str(resolved), *args]
     return _run_py("engines/book_factory/book_to_skill.py", args)
+
+
+@mcp.tool()
+def build_3d_villa_website(project_name: str, layout_json_path: str = "") -> str:
+    """Build standalone interactive Three.js 3D villa web showcase (Villa_3D_Tour_<project>.html + web_3d_deploy/index.html) with floor isolator, walkthrough, live Jotun paint/floor swapper, day/night lighting, BOQ drawer, and GLB export."""
+    pdir = PROJECTS_DIR / project_name
+    args = [str(pdir)]
+    clean_layout = (layout_json_path or "").strip()
+    if clean_layout:
+        raw_path = Path(clean_layout)
+        candidates = [raw_path, ROOT / raw_path, pdir / raw_path]
+        resolved = next((c.resolve() for c in candidates if c.exists()), None)
+        if resolved is None:
+            return f"ERROR: Layout JSON not found: {layout_json_path}"
+        args.append(str(resolved))
+    return _run_py("engines/viz_3d/villa_3d_web_builder.py", args)
 
 
 if __name__ == "__main__":
