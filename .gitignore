@@ -17,7 +17,9 @@ vault/design_refs/*.jpg
 vault/design_refs/*.jpeg
 vault/design_refs/*.png
 vault/design_refs/*.webp
+vault/design_refs/world_curated/
 vault/blocks_cad/*.dwg
+vault/blocks_cad/**/*.dwg
 vault/families_revit/*.rfa
 *.blend1
 *.max

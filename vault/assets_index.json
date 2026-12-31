@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31T01:15:25",
+  "updated_at": "2026-12-31T07:40:38",
   "polyhaven": {
     "textures": [
       {
@@ -54527,7 +54527,301 @@
       }
     ]
   },
-  "local_cad_blocks": [],
+  "local_cad_blocks": [
+    {
+      "name": "bathtub_170x75",
+      "category": "bathroom",
+      "ext": ".dxf",
+      "path": "vault/blocks_cad/bathroom/bathtub_170x75.dxf"
+    },
+    {
+      "name": "shower_enclosure_100x100",
+      "category": "bathroom",
+      "ext": ".dxf",
+      "path": "vault/blocks_cad/bathroom/shower_enclosure_100x100.dxf"
+    },
+    {
+      "name": "vanity_basin_80x50",
+      "category": "bathroom",
+      "ext": ".dxf",
+      "path": "vault/blocks_cad/bathroom/vanity_basin_80x50.dxf"
+    },
+    {
+      "name": "washing_machine_60x60",
+      "category": "bathroom",
+      "ext": ".dxf",
+      "path": "vault/blocks_cad/bathroom/washing_machine_60x60.dxf"
+    },
+    {
+      "name": "wc_wall_hung_36x54",
+      "category": "bathroom",
+      "ext": ".dxf",
+      "path": "vault/blocks_cad/bathroom/wc_wall_hung_36x54.dxf"
+    },
+    {
+      "name": "door_double_160cm",
+      "category": "doors_windows",
+      "ext": ".dxf",
+      "path": "vault/blocks_cad/doors_windows/door_double_160cm.dxf"
+    },
+    {
+      "name": "door_sliding_180cm",
+      "category": "doors_windows",
+      "ext": ".dxf",
+      "path": "vault/blocks_cad/doors_windows/door_sliding_180cm.dxf"
+    },
+    {
+      "name": "door_swing_100cm",
+      "category": "doors_windows",
+      "ext": ".dxf",
+      "path": "vault/blocks_cad/doors_windows/door_swing_100cm.dxf"
+    },
+    {
+      "name": "door_swing_80cm",
+      "category": "doors_windows",
+      "ext": ".dxf",
+      "path": "vault/blocks_cad/doors_windows/door_swing_80cm.dxf"
+    },
+    {
+      "name": "door_swing_90cm",
+      "category": "doors_windows",
+      "ext": ".dxf",
+      "path": "vault/blocks_cad/doors_windows/door_swing_90cm.dxf"
+    },
+    {
+      "name": "window_150cm",
+      "category": "doors_windows",
+      "ext": ".dxf",
+      "path": "vault/blocks_cad/doors_windows/window_150cm.dxf"
+    },
+    {
+      "name": "window_220cm",
+      "category": "doors_windows",
+      "ext": ".dxf",
+      "path": "vault/blocks_cad/doors_windows/window_220cm.dxf"
+    },
+    {
+      "name": "armchair_85x85",
+      "category": "furniture",
+      "ext": ".dxf",
+      "path": "vault/blocks_cad/furniture/armchair_85x85.dxf"
+    },
+    {
+      "name": "bed_king_180x200",
+      "category": "furniture",
+      "ext": ".dxf",
+      "path": "vault/blocks_cad/furniture/bed_king_180x200.dxf"
+    },
+    {
+      "name": "bed_queen_160x200",
+      "category": "furniture",
+      "ext": ".dxf",
+      "path": "vault/blocks_cad/furniture/bed_queen_160x200.dxf"
+    },
+    {
+      "name": "bed_single_120x200",
+      "category": "furniture",
+      "ext": ".dxf",
+      "path": "vault/blocks_cad/furniture/bed_single_120x200.dxf"
+    },
+    {
+      "name": "coffee_table_120x65",
+      "category": "furniture",
+      "ext": ".dxf",
+      "path": "vault/blocks_cad/furniture/coffee_table_120x65.dxf"
+    },
+    {
+      "name": "dining_table_6pax_180x95",
+      "category": "furniture",
+      "ext": ".dxf",
+      "path": "vault/blocks_cad/furniture/dining_table_6pax_180x95.dxf"
+    },
+    {
+      "name": "dining_table_8pax_240x100",
+      "category": "furniture",
+      "ext": ".dxf",
+      "path": "vault/blocks_cad/furniture/dining_table_8pax_240x100.dxf"
+    },
+    {
+      "name": "dining_table_round_120",
+      "category": "furniture",
+      "ext": ".dxf",
+      "path": "vault/blocks_cad/furniture/dining_table_round_120.dxf"
+    },
+    {
+      "name": "nightstand_50x45",
+      "category": "furniture",
+      "ext": ".dxf",
+      "path": "vault/blocks_cad/furniture/nightstand_50x45.dxf"
+    },
+    {
+      "name": "office_chair_60x60",
+      "category": "furniture",
+      "ext": ".dxf",
+      "path": "vault/blocks_cad/furniture/office_chair_60x60.dxf"
+    },
+    {
+      "name": "office_desk_150x75",
+      "category": "furniture",
+      "ext": ".dxf",
+      "path": "vault/blocks_cad/furniture/office_desk_150x75.dxf"
+    },
+    {
+      "name": "sofa_3seater_220x95",
+      "category": "furniture",
+      "ext": ".dxf",
+      "path": "vault/blocks_cad/furniture/sofa_3seater_220x95.dxf"
+    },
+    {
+      "name": "sofa_lshape_280x180",
+      "category": "furniture",
+      "ext": ".dxf",
+      "path": "vault/blocks_cad/furniture/sofa_lshape_280x180.dxf"
+    },
+    {
+      "name": "tv_unit_220x45",
+      "category": "furniture",
+      "ext": ".dxf",
+      "path": "vault/blocks_cad/furniture/tv_unit_220x45.dxf"
+    },
+    {
+      "name": "wardrobe_240x60",
+      "category": "furniture",
+      "ext": ".dxf",
+      "path": "vault/blocks_cad/furniture/wardrobe_240x60.dxf"
+    },
+    {
+      "name": "kitchen_base_module_60x60",
+      "category": "kitchen",
+      "ext": ".dxf",
+      "path": "vault/blocks_cad/kitchen/kitchen_base_module_60x60.dxf"
+    },
+    {
+      "name": "kitchen_fridge_75x75",
+      "category": "kitchen",
+      "ext": ".dxf",
+      "path": "vault/blocks_cad/kitchen/kitchen_fridge_75x75.dxf"
+    },
+    {
+      "name": "kitchen_hob_4burner_60x52",
+      "category": "kitchen",
+      "ext": ".dxf",
+      "path": "vault/blocks_cad/kitchen/kitchen_hob_4burner_60x52.dxf"
+    },
+    {
+      "name": "kitchen_island_220x90",
+      "category": "kitchen",
+      "ext": ".dxf",
+      "path": "vault/blocks_cad/kitchen/kitchen_island_220x90.dxf"
+    },
+    {
+      "name": "kitchen_sink_double_80x50",
+      "category": "kitchen",
+      "ext": ".dxf",
+      "path": "vault/blocks_cad/kitchen/kitchen_sink_double_80x50.dxf"
+    },
+    {
+      "name": "car_sedan_470x185",
+      "category": "landscape_site",
+      "ext": ".dxf",
+      "path": "vault/blocks_cad/landscape_site/car_sedan_470x185.dxf"
+    },
+    {
+      "name": "north_arrow",
+      "category": "landscape_site",
+      "ext": ".dxf",
+      "path": "vault/blocks_cad/landscape_site/north_arrow.dxf"
+    },
+    {
+      "name": "shrub_plan_100cm",
+      "category": "landscape_site",
+      "ext": ".dxf",
+      "path": "vault/blocks_cad/landscape_site/shrub_plan_100cm.dxf"
+    },
+    {
+      "name": "tree_plan_300cm",
+      "category": "landscape_site",
+      "ext": ".dxf",
+      "path": "vault/blocks_cad/landscape_site/tree_plan_300cm.dxf"
+    },
+    {
+      "name": "wheelchair_turn_150cm",
+      "category": "landscape_site",
+      "ext": ".dxf",
+      "path": "vault/blocks_cad/landscape_site/wheelchair_turn_150cm.dxf"
+    }
+  ],
   "local_revit_families": [],
-  "local_shop_details": []
+  "local_shop_details": [
+    {
+      "name": "DET-BTH-01_shower_wall_niche",
+      "category": "general",
+      "ext": ".dxf",
+      "path": "vault/shop_details/DET-BTH-01_shower_wall_niche.dxf",
+      "preview_png": "vault/shop_details/DET-BTH-01_shower_wall_niche_preview.png"
+    },
+    {
+      "name": "DET-CUR-01_double_curtain_box",
+      "category": "general",
+      "ext": ".dxf",
+      "path": "vault/shop_details/DET-CUR-01_double_curtain_box.dxf",
+      "preview_png": "vault/shop_details/DET-CUR-01_double_curtain_box_preview.png"
+    },
+    {
+      "name": "DET-DR-01_flush_hidden_door_jamb",
+      "category": "general",
+      "ext": ".dxf",
+      "path": "vault/shop_details/DET-DR-01_flush_hidden_door_jamb.dxf",
+      "preview_png": "vault/shop_details/DET-DR-01_flush_hidden_door_jamb_preview.png"
+    },
+    {
+      "name": "DET-FAC-01_exterior_stone_cladding",
+      "category": "general",
+      "ext": ".dxf",
+      "path": "vault/shop_details/DET-FAC-01_exterior_stone_cladding.dxf",
+      "preview_png": "vault/shop_details/DET-FAC-01_exterior_stone_cladding_preview.png"
+    },
+    {
+      "name": "DET-FLR-01_porcelain_parquet_transition",
+      "category": "general",
+      "ext": ".dxf",
+      "path": "vault/shop_details/DET-FLR-01_porcelain_parquet_transition.dxf",
+      "preview_png": "vault/shop_details/DET-FLR-01_porcelain_parquet_transition_preview.png"
+    },
+    {
+      "name": "DET-GYP-01_gypsum_shadow_gap_cove",
+      "category": "general",
+      "ext": ".dxf",
+      "path": "vault/shop_details/DET-GYP-01_gypsum_shadow_gap_cove.dxf",
+      "preview_png": "vault/shop_details/DET-GYP-01_gypsum_shadow_gap_cove_preview.png"
+    },
+    {
+      "name": "DET-HVAC-01_concealed_ac_soffit",
+      "category": "general",
+      "ext": ".dxf",
+      "path": "vault/shop_details/DET-HVAC-01_concealed_ac_soffit.dxf",
+      "preview_png": "vault/shop_details/DET-HVAC-01_concealed_ac_soffit_preview.png"
+    },
+    {
+      "name": "DET-STR-01_marble_stair_led",
+      "category": "general",
+      "ext": ".dxf",
+      "path": "vault/shop_details/DET-STR-01_marble_stair_led.dxf",
+      "preview_png": "vault/shop_details/DET-STR-01_marble_stair_led_preview.png"
+    },
+    {
+      "name": "DET-WIN-01_thermal_aluminum_sill",
+      "category": "general",
+      "ext": ".dxf",
+      "path": "vault/shop_details/DET-WIN-01_thermal_aluminum_sill.dxf",
+      "preview_png": "vault/shop_details/DET-WIN-01_thermal_aluminum_sill_preview.png"
+    },
+    {
+      "name": "DET-WP-01_bathroom_waterproofing",
+      "category": "general",
+      "ext": ".dxf",
+      "path": "vault/shop_details/DET-WP-01_bathroom_waterproofing.dxf",
+      "preview_png": "vault/shop_details/DET-WP-01_bathroom_waterproofing_preview.png"
+    }
+  ]
 }
